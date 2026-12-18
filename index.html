@@ -473,8 +473,7 @@ async function loadQ(){
     if(!id){toast(`"${s.title}" 영상을 못 찾아서 건너뛰어요`);mode="idle";return skip()}
   }
   setStatus("곡 불러오는 중…");
-  player.mute();
-  player.loadVideoById({videoId:s.id,startSeconds:s.start});
+  player.cueVideoById({videoId:s.id,startSeconds:s.start}); // 자동재생 없이 불러오기만
   armWatchdog(); prefetch();
 }
 function prefetch(){ // 다음 2곡 미리 찾아두기
@@ -482,21 +481,27 @@ function prefetch(){ // 다음 2곡 미리 찾아두기
 }
 function onState(e){
   const S=YT.PlayerState;
+  if(e.data===S.CUED && mode==="prime"){
+    // 불러오기 완료 → 바로 버튼 사용 가능. 무음으로 미리 버퍼링 시도(브라우저가 막으면 그냥 넘어감)
+    clearTimeout(watchdog); $("#err").classList.remove("on");
+    setStatus("준비 완료 — 1 · 3 · 5초를 눌러주세요"); lockSec(false);
+    player.mute(); player.playVideo();
+    clearTimeout(primeT); primeT=setTimeout(endPrime,2500);
+  }
   if(e.data===S.PLAYING){
-    if(mode==="prime"){ // 미리 버퍼링 후 시작 지점에서 대기
-      clearTimeout(watchdog); $("#err").classList.remove("on");
-      player.pauseVideo(); player.seekTo(cur().start,true); mode="idle";
-      setTimeout(()=>{player.unMute();player.setVolume(vol)},150);
-      setStatus("준비 완료 — 1 · 3 · 5초를 눌러주세요"); lockSec(false);
-    } else if(mode==="clip"){
+    if(mode==="prime"){ endPrime(); }
+    else if(mode==="clip"){
       clipBase=player.getCurrentTime(); $("#eq").classList.add("on"); loop();
       clearTimeout(safety); safety=setTimeout(()=>endClip(),clipSec*1000+600);
     } else if(mode==="free"){ $("#eq").classList.add("on"); }
   }
   if(e.data===S.PAUSED||e.data===S.ENDED){ if(mode!=="clip") $("#eq").classList.remove("on"); }
 }
+let primeT=0;
+function endPrime(){clearTimeout(primeT); if(mode!=="prime") return; try{player.pauseVideo();player.seekTo(cur().start,true)}catch(e){} mode="idle"; setTimeout(()=>{player.unMute();player.setVolume(vol)},150)}
 function playClip(sec){
-  if(!ready||!cur()||mode==="prime") return;
+  if(!ready||!cur()) return;
+  if(mode==="prime"){ if($$(".sec")[0].disabled) return; clearTimeout(primeT); mode="idle"; }
   stopLoop(); clipSec=sec; mode="clip";
   $("#barFill").style.width="0"; $("#timeTxt").textContent=`${sec}초 재생 중…`;
   player.unMute(); player.setVolume(vol);
