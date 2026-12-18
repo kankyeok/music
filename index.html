@@ -53,7 +53,8 @@ select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);bo
 .tag{font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;background:rgba(63,224,255,.12);color:var(--cyan)}
 .screenbox{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000}
 #player,.screenbox iframe{position:absolute;inset:0;width:100%;height:100%;z-index:1}
-.screenbox:not(.revealed) iframe{opacity:0;pointer-events:none}
+.screenbox:not(.revealed) iframe{opacity:0!important;pointer-events:none}
+.screenbox:not(.revealed) .cover{opacity:1!important;pointer-events:auto}
 .cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#2b1f63,#0b0818 70%);transition:opacity .35s;z-index:2}
 .cover.hide{opacity:0;pointer-events:none}
 .cover .qmark{font-size:110px;font-weight:900;color:var(--yel);text-shadow:0 0 40px rgba(255,225,77,.6);line-height:1}
@@ -128,7 +129,7 @@ select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);bo
 <body>
 <div class="wrap">
   <header>
-    <div class="logo"><b>1초</b> 듣고 맞히기<small>멜론 · OST · 빌보드 음악퀴즈</small></div>
+    <div class="logo"><b>1초</b> 듣고 맞히기<small>멜론 · OST · 빌보드 음악퀴즈 · v5</small></div>
     <div class="row">
       <button class="ghost" id="btnHome">처음으로</button>
       <button class="ghost" id="btnManage">곡 관리 / 링크 넣기</button>
@@ -353,7 +354,8 @@ const BAD=/cover|reaction|커버|리액션|1\s?hour|1시간|fancam|직캠|교차
 function qOf(s){return s.memo?`${s.title} ${s.artist} ${s.memo} OST`:`${s.artist} ${s.title} MV`}
 function qAudio(s){return `${s.artist} ${s.title} audio`}
 const norm=t=>(t||"").toLowerCase().replace(/\(.*?\)|\[.*?\]/g,"").replace(/[^0-9a-z가-힣]/g,"");
-async function fetchJ(url,ms=6000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+let searchDown=false;
+async function fetchJ(url,ms=4000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
 // audio=true 이면 "가수 - Topic" 채널·공식 음원(Audio)만 고름 → 뮤비 전주/연출 없이 0초부터 노래
 function pick(list,exclude,s,audio){ // list: [{id,title,len,author}]
   let ok=list.filter(v=>v.id&&!exclude.includes(v.id)&&!BAD.test(v.title||"")&&(!v.len||(v.len>=60&&v.len<=720)));
@@ -378,7 +380,11 @@ async function viaPiped(base,q,ex,s,a){
 }
 async function search(q,ex,s,a){
   if(YTKEY){try{return await viaKey(q,ex,s,a)}catch(e){}}
-  try{return await Promise.any([...INV.map(b=>viaInv(b,q,ex,s,a)),...PIPED.map(b=>viaPiped(b,q,ex,s,a))])}catch(e){return null}
+  if(searchDown) return null;
+  let reached=false;
+  const wrap=pr=>pr.then(v=>{reached=true;return v},e=>{if(String(e.message)==="none")reached=true;throw e});
+  try{return await Promise.any([...INV.map(b=>wrap(viaInv(b,q,ex,s,a))),...PIPED.map(b=>wrap(viaPiped(b,q,ex,s,a)))])}
+  catch(e){ if(!reached) searchDown=true; return null }
 }
 const finding={};
 // 링크 없는 곡/재생 안 되는 곡: 음원 먼저, 없으면 뮤비
@@ -481,7 +487,7 @@ function armWatchdog(){
 function cur(){return Q[qi]}
 function setStatus(t){$("#status").textContent=t}
 async function loadQ(){
-  stopLoop(); const s=cur(); if(!s){return endGame()}
+  stopLoop(); clearTimeout(primeT); clearInterval(primePoll); const s=cur(); if(!s){return endGame()}
   $("#qNo").textContent=qi+1; $("#qTot").textContent=Q.length;
   $("#qTag").textContent=CATS[s.cat].name;
   $("#cover").classList.remove("hide"); $(".screenbox").classList.remove("revealed"); $("#answer").classList.remove("on"); $("#err").classList.remove("on");
@@ -513,12 +519,12 @@ function onState(e){
   if(e.data===S.CUED && mode==="prime"){
     // 불러오기 완료 → 바로 버튼 사용 가능. 무음으로 미리 버퍼링 시도(브라우저가 막으면 그냥 넘어감)
     clearTimeout(watchdog); $("#err").classList.remove("on");
-    setStatus("준비 완료 — 1 · 3 · 5초를 눌러주세요"); lockSec(false);
+    setStatus("곡 준비 중…");
     player.mute(); player.playVideo();
-    clearTimeout(primeT); primeT=setTimeout(endPrime,2500);
+    clearTimeout(primeT); primeT=setTimeout(endPrime,3000); // 자동재생이 막히면 3초 뒤 그냥 시작 가능
   }
   if(e.data===S.PLAYING){
-    if(mode==="prime"){ endPrime(); }
+    if(mode==="prime"){ clearTimeout(primeT); waitContent(); }
     else if(mode==="clip"){
       clipBase=player.getCurrentTime(); $("#eq").classList.add("on"); loop();
       clearTimeout(safety); safety=setTimeout(()=>endClip(),clipSec*1000+600);
@@ -527,10 +533,21 @@ function onState(e){
   if(e.data===S.PAUSED||e.data===S.ENDED){ if(mode!=="clip") $("#eq").classList.remove("on"); }
 }
 let primeT=0;
-function endPrime(){clearTimeout(primeT); if(mode!=="prime") return; try{player.pauseVideo();player.seekTo(cur().start,true)}catch(e){} mode="idle"; setTimeout(()=>{player.unMute();player.setVolume(vol)},150)}
+let primePoll=0;
+// 재생은 시작됐는데 시간이 안 흐르면 광고 중 → 본편이 시작될 때까지(최대 60초) 가려둔 채 기다림
+function waitContent(){
+  clearInterval(primePoll); const t0=Date.now(), base=player.getCurrentTime();
+  primePoll=setInterval(()=>{
+    if(mode!=="prime"){clearInterval(primePoll);return}
+    const t=player.getCurrentTime();
+    if(t>base+0.25||Date.now()-t0>60000){clearInterval(primePoll);endPrime();return}
+    if(Date.now()-t0>1500) setStatus("유튜브 광고 끝나길 기다리는 중… (프리미엄 로그인 시 없음)");
+  },300);
+}
+function endPrime(){clearTimeout(primeT);clearInterval(primePoll); if(mode!=="prime") return; try{player.pauseVideo();player.seekTo(cur().start,true)}catch(e){} mode="idle"; setTimeout(()=>{player.unMute();player.setVolume(vol)},150); setStatus("준비 완료 — 1 · 3 · 5초를 눌러주세요"); lockSec(false)}
 function playClip(sec){
   if(!ready||!cur()) return;
-  if(mode==="prime"){ if($$(".sec")[0].disabled) return; clearTimeout(primeT); mode="idle"; }
+  if(mode==="prime"){ if($$(".sec")[0].disabled) return; clearTimeout(primeT); clearInterval(primePoll); mode="idle"; }
   stopLoop(); clipSec=sec; mode="clip";
   $("#barFill").style.width="0"; $("#timeTxt").textContent=`${sec}초 재생 중…`;
   player.unMute(); player.setVolume(vol);
