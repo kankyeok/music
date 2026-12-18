@@ -339,7 +339,7 @@ function saveOV(){try{localStorage.setItem(LS,JSON.stringify(OV))}catch(e){}}
 const key=(c,i)=>c+":"+i;
 function song(c,i){
   const s=CATS[c].songs[i], o=OV[key(c,i)]||{};
-  return {cat:c,i,title:s[0],artist:s[1],id:o.id!==undefined?o.id:s[2],start:o.s!==undefined?o.s:(s[3]||0),memo:s[4]||"",broken:!!o.broken,dead:!!o.dead,auto:!!o.auto};
+  return {cat:c,i,title:s[0],artist:s[1],id:o.id!==undefined?o.id:s[2],start:o.s!==undefined?o.s:(s[3]||0),memo:s[4]||"",broken:!!o.broken,dead:!!o.dead,auto:!!o.auto,tried:!!o.tried,audio:!!o.audio};
 }
 function readyCount(c){return CATS[c].songs.filter((_,i)=>!song(c,i).dead).length}
 function linkedCount(c){return CATS[c].songs.filter((_,i)=>{const s=song(c,i);return s.id&&!s.broken}).length}
@@ -351,35 +351,59 @@ const INV=["https://inv.nadeko.net","https://invidious.nerdvpn.de","https://yewt
 const PIPED=["https://pipedapi.kavin.rocks","https://api.piped.private.coffee","https://pipedapi.adminforge.de"];
 const BAD=/cover|reaction|커버|리액션|1\s?hour|1시간|fancam|직캠|교차편집|karaoke|노래방|piano|피아노|instrumental|\binst\b|8d audio|nightcore|sped up|slowed|tutorial|dance practice|안무/i;
 function qOf(s){return s.memo?`${s.title} ${s.artist} ${s.memo} OST`:`${s.artist} ${s.title} MV`}
-async function fetchJ(url,ms=7000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
-function pick(list,exclude){ // list: [{id,title,len}]
-  const ok=list.filter(v=>v.id&&!exclude.includes(v.id)&&!BAD.test(v.title||"")&&(!v.len||(v.len>=60&&v.len<=720)));
+function qAudio(s){return `${s.artist} ${s.title} audio`}
+const norm=t=>(t||"").toLowerCase().replace(/\(.*?\)|\[.*?\]/g,"").replace(/[^0-9a-z가-힣]/g,"");
+async function fetchJ(url,ms=6000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+// audio=true 이면 "가수 - Topic" 채널·공식 음원(Audio)만 고름 → 뮤비 전주/연출 없이 0초부터 노래
+function pick(list,exclude,s,audio){ // list: [{id,title,len,author}]
+  let ok=list.filter(v=>v.id&&!exclude.includes(v.id)&&!BAD.test(v.title||"")&&(!v.len||(v.len>=60&&v.len<=720)));
+  if(audio){
+    const nt=norm(s.title).slice(0,6);
+    ok=ok.filter(v=>(/ - topic$/i.test(v.author||"")||/audio|음원/i.test(v.title||""))&&(!nt||norm(v.title).includes(nt)))
+         .sort((a,b)=>(/ - topic$/i.test(b.author||"")?1:0)-(/ - topic$/i.test(a.author||"")?1:0));
+  }
   if(!ok.length) throw new Error("none"); return ok[0].id;
 }
-async function viaKey(q,ex){
+async function viaKey(q,ex,s,a){
   const d=await fetchJ(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=10&q=${encodeURIComponent(q)}&key=${YTKEY}`);
-  return pick((d.items||[]).map(x=>({id:x.id.videoId,title:x.snippet.title})),ex);
+  return pick((d.items||[]).map(x=>({id:x.id.videoId,title:x.snippet.title,author:x.snippet.channelTitle})),ex,s,a);
 }
-async function viaInv(base,q,ex){
+async function viaInv(base,q,ex,s,a){
   const d=await fetchJ(`${base}/api/v1/search?type=video&q=${encodeURIComponent(q)}`);
-  return pick(d.filter(x=>x.type==="video").map(x=>({id:x.videoId,title:x.title,len:x.lengthSeconds})),ex);
+  return pick(d.filter(x=>x.type==="video").map(x=>({id:x.videoId,title:x.title,len:x.lengthSeconds,author:x.author})),ex,s,a);
 }
-async function viaPiped(base,q,ex){
+async function viaPiped(base,q,ex,s,a){
   const d=await fetchJ(`${base}/search?filter=videos&q=${encodeURIComponent(q)}`);
-  return pick((d.items||[]).map(x=>({id:(x.url||"").split("v=")[1],title:x.title,len:x.duration})),ex);
+  return pick((d.items||[]).map(x=>({id:(x.url||"").split("v=")[1],title:x.title,len:x.duration,author:x.uploaderName})),ex,s,a);
+}
+async function search(q,ex,s,a){
+  if(YTKEY){try{return await viaKey(q,ex,s,a)}catch(e){}}
+  try{return await Promise.any([...INV.map(b=>viaInv(b,q,ex,s,a)),...PIPED.map(b=>viaPiped(b,q,ex,s,a))])}catch(e){return null}
 }
 const finding={};
+// 링크 없는 곡/재생 안 되는 곡: 음원 먼저, 없으면 뮤비
 async function findId(s){
   const k=key(s.cat,s.i); if(finding[k]) return finding[k];
-  const o=OV[k]||{}; const ex=o.bad||[]; const q=qOf(s);
+  const ex=(OV[k]||{}).bad||[];
   finding[k]=(async()=>{
-    let id=null;
-    if(YTKEY){try{id=await viaKey(q,ex)}catch(e){}}
-    if(!id){try{id=await Promise.any([...INV.map(b=>viaInv(b,q,ex)),...PIPED.map(b=>viaPiped(b,q,ex))])}catch(e){}}
-    if(id){OV[k]=Object.assign(OV[k]||{},{id,broken:false,auto:true});saveOV();s.id=id;s.broken=false}
+    let id=await search(qAudio(s),ex,s,true), aud=!!id;
+    if(!id) id=await search(qOf(s),ex,s,false);
+    if(id){const o=OV[k]=Object.assign(OV[k]||{},{id,broken:false,auto:true,tried:true,audio:aud}); if(aud&&o.sa===undefined){o.s=0;s.start=0} saveOV();s.id=id;s.broken=false}
     delete finding[k]; return id;
   })();
   return finding[k];
+}
+// 뮤비 링크가 있는 곡: 처음 한 번만 음원 버전으로 교체 시도
+async function upgrade(s){
+  const k=key(s.cat,s.i), fk="u:"+k; if(finding[fk]) return finding[fk];
+  finding[fk]=(async()=>{
+    const ex=(OV[k]||{}).bad||[];
+    const id=await search(qAudio(s),ex,s,true);
+    const o=OV[k]=Object.assign(OV[k]||{},{tried:true});
+    if(id){Object.assign(o,{id,audio:true,broken:false}); if(o.sa===undefined) o.s=0; s.id=id; s.start=o.s; s.broken=false}
+    saveOV(); s.tried=true; delete finding[fk]; return id;
+  })();
+  return finding[fk];
 }
 function markBad(s){const k=key(s.cat,s.i);const o=OV[k]=OV[k]||{};o.bad=[...(o.bad||[]),s.id].slice(-6);o.id="";o.broken=false;saveOV();s.id=""}
 function parseId(v){
@@ -466,6 +490,11 @@ async function loadQ(){
   $("#peek").classList.remove("show"); updStart();
   if(!ready){setStatus("플레이어 준비 중…");return}
   lockSec(true); mode="prime";
+  if(!s.tried && s.id && !s.broken){
+    setStatus("음원 버전 찾는 중…");
+    await upgrade(s);
+    if(cur()!==s) return;
+  }
   if(!s.id||s.broken){
     setStatus("곡 찾는 중…");
     const id=await findId(s);
@@ -477,7 +506,7 @@ async function loadQ(){
   armWatchdog(); prefetch();
 }
 function prefetch(){ // 다음 2곡 미리 찾아두기
-  for(let j=qi+1;j<=qi+2&&j<Q.length;j++){const n=Q[j]; if(!n.id||n.broken) findId(n)}
+  for(let j=qi+1;j<=qi+2&&j<Q.length;j++){const n=Q[j]; if(!n.id||n.broken) findId(n); else if(!n.tried) upgrade(n)}
 }
 function onState(e){
   const S=YT.PlayerState;
@@ -564,7 +593,7 @@ $("#peek").onclick=()=>$("#peek").classList.toggle("show");
 /* 시작 지점 조정 (진행자) */
 function updStart(){const s=cur(); $("#startTxt").textContent=s?fmt(s.start):"0초"}
 function fmt(x){x=Math.max(0,Math.round(x));return x>=60?`${x/60|0}분 ${x%60}초`:`${x}초`}
-function setStart(v){const s=cur(); if(!s) return; s.start=Math.max(0,Math.round(v)); const k=key(s.cat,s.i); OV[k]=Object.assign(OV[k]||{},{s:s.start}); saveOV(); updStart(); if(ready&&mode!=="prime"){stopLoop();player.seekTo(s.start,true);player.pauseVideo()} toast("시작 지점 저장: "+fmt(s.start))}
+function setStart(v){const s=cur(); if(!s) return; s.start=Math.max(0,Math.round(v)); const k=key(s.cat,s.i); OV[k]=Object.assign(OV[k]||{},{s:s.start,sa:1}); saveOV(); updStart(); if(ready&&mode!=="prime"){stopLoop();player.seekTo(s.start,true);player.pauseVideo()} toast("시작 지점 저장: "+fmt(s.start))}
 $$("[data-nudge]").forEach(b=>b.onclick=()=>setStart(cur().start+ +b.dataset.nudge));
 $("#setHere").onclick=()=>{if(ready) setStart(player.getCurrentTime())};
 
@@ -609,8 +638,8 @@ function renderMg(){
       <a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">🔍 검색</a>`;
     const [u,st]=d.querySelectorAll("input");
     u.onchange=()=>{const id=parseId(u.value); if(id===null){toast("유튜브 주소를 확인해주세요");return}
-      OV[key(c,i)]=Object.assign(OV[key(c,i)]||{},{id,broken:false}); saveOV(); toast(id?"저장됨":"링크 삭제됨"); renderMg()};
-    st.onchange=()=>{OV[key(c,i)]=Object.assign(OV[key(c,i)]||{},{s:Math.max(0,+st.value||0)});saveOV();toast("시작 지점 저장")};
+      OV[key(c,i)]=Object.assign(OV[key(c,i)]||{},{id,broken:false,tried:true}); saveOV(); toast(id?"저장됨":"링크 삭제됨"); renderMg()};
+    st.onchange=()=>{OV[key(c,i)]=Object.assign(OV[key(c,i)]||{},{s:Math.max(0,+st.value||0),sa:1});saveOV();toast("시작 지점 저장")};
     box.appendChild(d);
   });
   $("#mgInfo").textContent=`재생 가능 ${readyCount(c)} / ${CATS[c].songs.length}곡`;
