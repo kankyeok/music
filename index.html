@@ -52,8 +52,9 @@ select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);bo
 .qnum b{color:var(--yel);font-size:28px;margin-right:4px}
 .tag{font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;background:rgba(63,224,255,.12);color:var(--cyan)}
 .screenbox{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000}
-#player,.screenbox iframe{position:absolute;inset:0;width:100%;height:100%}
-.cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#2b1f63,#0b0818 70%);transition:opacity .35s}
+#player,.screenbox iframe{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.screenbox:not(.revealed) iframe{opacity:0;pointer-events:none}
+.cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#2b1f63,#0b0818 70%);transition:opacity .35s;z-index:2}
 .cover.hide{opacity:0;pointer-events:none}
 .cover .qmark{font-size:110px;font-weight:900;color:var(--yel);text-shadow:0 0 40px rgba(255,225,77,.6);line-height:1}
 .cover .st{margin-top:12px;color:var(--mut);font-weight:700;font-size:15px}
@@ -445,12 +446,11 @@ function armWatchdog(){
   clearTimeout(watchdog);
   watchdog=setTimeout(()=>{
     if(mode!=="prime") return;
-    $("#cover").classList.add("hide");   // 가려둔 영상을 보여줘서 유튜브 자체 오류 확인
     const box=$("#err"); box.classList.add("on");
-    box.innerHTML=`⚠️ 영상이 10초 넘게 시작되지 않아요. 위 영상 화면에 오류가 보이면 그 내용이 원인이에요.`+
+    box.innerHTML=`⚠️ 영상이 10초 넘게 시작되지 않아요.`+
       (location.protocol==="file:"?" (파일로 직접 열어서 생긴 문제예요 — 맨 위 안내 참고)":"")+
-      ` <button id="retryBtn">다시 시도</button> <button id="skipBtn">건너뛰기</button>`;
-    $("#retryBtn").onclick=()=>loadQ(); $("#skipBtn").onclick=skip;
+      ` <button id="retryBtn">다시 시도</button> <button id="skipBtn">건너뛰기</button> <button id="peekBtn">진행자만 영상 확인</button>`;
+    $("#retryBtn").onclick=()=>loadQ(); $("#skipBtn").onclick=skip; $("#peekBtn").onclick=()=>window.open("https://www.youtube.com/watch?v="+cur().id,"_blank");
   },10000);
 }
 
@@ -460,7 +460,7 @@ async function loadQ(){
   stopLoop(); const s=cur(); if(!s){return endGame()}
   $("#qNo").textContent=qi+1; $("#qTot").textContent=Q.length;
   $("#qTag").textContent=CATS[s.cat].name;
-  $("#cover").classList.remove("hide"); $("#answer").classList.remove("on"); $("#err").classList.remove("on");
+  $("#cover").classList.remove("hide"); $(".screenbox").classList.remove("revealed"); $("#answer").classList.remove("on"); $("#err").classList.remove("on");
   $("#barFill").style.width="0"; $("#timeTxt").textContent="";
   $("#peek").innerHTML=`<b>${esc(s.title)}</b><br>${esc(s.artist)}${s.memo?` · ${esc(s.memo)}`:""}`;
   $("#peek").classList.remove("show"); updStart();
@@ -539,7 +539,7 @@ function onErr(e){
 }
 function lockSec(v){$$(".sec").forEach(b=>b.disabled=v)}
 function reveal(){
-  if(!cur()) return; $("#cover").classList.add("hide"); const s=cur();
+  if(!cur()) return; $("#cover").classList.add("hide"); $(".screenbox").classList.add("revealed"); const s=cur();
   $("#aT").textContent=s.title; $("#aA").textContent=s.artist; $("#aX").textContent=CATS[s.cat].name+(s.memo?" · "+s.memo:"");
   $("#answer").classList.add("on"); $("#peek").classList.add("show");
 }
