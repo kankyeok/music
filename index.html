@@ -160,7 +160,7 @@ select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);bo
 <body>
 <div class="wrap">
   <header>
-    <div class="logo"><b>1초</b> 듣고 맞히기<small>멜론 · OST · 빌보드 음악퀴즈 · Apple Music 미리듣기 · v12</small></div>
+    <div class="logo"><b>1초</b> 듣고 맞히기<small>멜론 · OST · 빌보드 음악퀴즈 · Apple Music 미리듣기 · v13</small></div>
     <div class="row">
       <button class="ghost" id="btnHome">처음으로</button>
       <button class="ghost" id="btnManage">곡 확인</button>
@@ -193,6 +193,11 @@ select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);bo
           <p>카테고리와 문제 수를 고른 다음 폰 카메라로 찍으세요. 정답과 <b>Apple Music에서 열기</b> 버튼이 문제 순서대로 나와요.</p>
           <p>코드 <b id="homeCode" style="color:var(--yel);font-size:20px"></b></p>
           <p style="font-size:12px">고른 걸 바꾸면 QR도 바뀌니까 다시 찍어주세요. 참가자들이 안 보게 해주세요.</p>
+          <div class="row" style="gap:8px;margin-top:10px">
+            <button class="ghost" id="copyOrder">📋 퀴즈 순서대로 곡 목록 복사</button>
+            <button class="ghost" id="copyAll">📋 고른 카테고리 전체 곡 복사</button>
+            <a class="ghost" href="https://www.tunemymusic.com/transfer/freetext-to-apple-music" target="_blank" rel="noopener" style="text-decoration:none">🍎 Apple Music 플레이리스트 만들기 ↗</a>
+          </div>
         </div>
       </div>
     </div>
@@ -680,6 +685,15 @@ $("#btnManage").onclick=()=>{stopAll();show("scMg");renderMg()};
 $("#btnHome").onclick=()=>{stopAll();loadTok++;newSeed();show("scCat");if(curGroup)renderChips()};
 $("#btnAgain").onclick=()=>{newSeed();show("scCat");if(curGroup)renderChips()};
 $("#qCount").onchange=renderHomeQR;
+// 플레이리스트용 목록: 한 줄에 "가수 - 제목"
+async function copyLines(list,label){
+  const txt=list.map(s=>`${s.artist} - ${s.title}`).join("\n");
+  let ok=false; try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
+  if(!ok){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{ok=document.execCommand("copy")}catch(e){}ta.remove()}
+  toast(ok?`${label} ${list.length}곡 복사했어요 — Tune My Music에 붙여넣으세요`:"복사가 안 됐어요");
+}
+$("#copyOrder").onclick=()=>{const {mask,ci}=codeNow();if(!mask)return toast("카테고리를 골라주세요");copyLines(buildQ(mask,ci,SEED),"퀴즈 순서")};
+$("#copyAll").onclick=()=>{const L=[];ALLKEYS.forEach(k=>{if(picked.has(k))CATS[k].songs.forEach((_,i)=>L.push(song(k,i)))});if(!L.length)return toast("카테고리를 골라주세요");copyLines(L,"전체")};
 // 첫 화면: 멜론 TOP100(전체 연대)을 기본 선택해서 QR이 바로 보이게
 addEventListener("load",()=>{if(!location.hash.startsWith("#host=")){openGroup("melon",true)}});
 </script>
