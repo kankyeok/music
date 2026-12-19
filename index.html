@@ -136,13 +136,22 @@ select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);bo
 .dot.wait{background:var(--yel)!important}
 .ext{display:inline-block;padding:8px 11px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);font-size:13px;font-weight:800;text-decoration:none}
 .ext:hover{border-color:var(--yel)}
+.join{margin-top:18px;padding:14px 18px;border:1px dashed var(--line);border-radius:14px;color:var(--mut);font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.join input{background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:9px 10px;font-size:16px;width:150px;font-family:inherit}
+.hostp{max-width:520px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px}
+.hostp .hn{font-weight:900;color:var(--yel);font-size:22px}
+.hostp .ht{font-size:34px;font-weight:900;margin-top:18px;line-height:1.15;word-break:keep-all}
+.hostp .ha{font-size:18px;color:var(--mut);font-weight:700;margin:6px 0 20px}
+.hbtn{display:block;flex:1;text-align:center;padding:16px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);font-weight:900;font-size:17px;text-decoration:none;margin-bottom:10px;font-family:inherit}
+.hbtn.apple{background:#fa2d48;border-color:#fa2d48;color:#fff;font-size:20px;padding:20px}
+.hbtn.nx{background:var(--yel);color:#1a1400;border-color:var(--yel)}
 .xbtn{margin-left:8px;padding:6px 10px;border-radius:8px;background:var(--panel2);color:var(--txt);border:1px solid var(--line);font-weight:700;font-size:13px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="logo"><b>1초</b> 듣고 맞히기<small>멜론 · OST · 빌보드 음악퀴즈 · Apple Music 미리듣기 · v7</small></div>
+    <div class="logo"><b>1초</b> 듣고 맞히기<small>멜론 · OST · 빌보드 음악퀴즈 · Apple Music 미리듣기 · v8</small></div>
     <div class="row">
       <button class="ghost" id="btnHome">처음으로</button>
       <button class="ghost" id="btnManage">곡 확인</button>
@@ -155,6 +164,8 @@ select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);bo
       <button class="cat" data-cat="ost"><div class="em">🎬</div><h3>드라마 · 영화 OST</h3><p>한국 드라마 명 OST와<br>영화 대표곡</p></button>
       <button class="cat" data-cat="bb"><div class="em">🇺🇸</div><h3>빌보드 2000년대</h3><p>2000년대 가장 유명한<br>팝 히트곡</p></button>
     </div>
+    <div class="join">📱 <b>진행자 폰으로 참가</b> — 노트북 게임 화면의 코드를 넣거나 QR을 찍으세요
+      <input id="joinCode" placeholder="예: 4821-63-2" inputmode="numeric"><button class="ghost" id="btnJoin">참가</button></div>
     <div class="sub" id="subPanel" style="display:none">
       <h2 id="subTitle"></h2>
       <p class="hint" id="subHint"></p>
@@ -166,6 +177,24 @@ select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);bo
         <div style="flex:1"></div>
         <button class="big" id="btnStart">게임 시작 ▶</button>
       </div>
+    </div>
+  </section>
+
+  <section class="screen" id="scHost">
+    <div class="hostp">
+      <div class="row" style="justify-content:space-between"><span class="hn" id="hNo">1 / 20</span><span class="tag" id="hCat"></span></div>
+      <div class="ht" id="hT"></div>
+      <div class="ha" id="hA"></div>
+      <a class="hbtn apple" id="hApple" target="_blank" rel="noopener">🍎 Apple Music에서 열기</a>
+      <div class="row" style="gap:10px">
+        <a class="hbtn sm" id="hYT" target="_blank" rel="noopener">▶ 유튜브</a>
+        <a class="hbtn sm" id="hMelon" target="_blank" rel="noopener">🍈 멜론</a>
+      </div>
+      <div class="row" style="gap:10px;margin-top:18px">
+        <button class="hbtn sm" id="hPrev">◀ 이전</button>
+        <button class="hbtn sm nx" id="hNext">다음 ▶</button>
+      </div>
+      <p class="hint" style="margin-top:16px">게임 코드 <b id="hCode"></b> · 노트북에서 '다음 문제'를 누를 때 여기서도 '다음'을 눌러주세요.</p>
     </div>
   </section>
 
@@ -224,6 +253,12 @@ select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);bo
           <div style="margin-top:12px" class="lbl">볼륨</div>
           <input type="range" class="vol" id="vol" min="0" max="100" value="90">
         </div>
+        <div class="card">
+          <h4>📱 진행자 폰 연결 <button class="ghost" style="padding:4px 10px;font-size:12px" id="btnQR">QR 보기</button></h4>
+          <div class="lbl">게임 코드 <b id="gameCode" style="color:var(--yel);font-size:18px;margin-left:6px"></b></div>
+          <div id="qrBox" style="display:none;margin-top:10px;background:#fff;padding:10px;border-radius:10px;width:max-content"></div>
+          <div class="lbl" style="font-size:12px;margin-top:6px">QR은 참가자들이 찍지 않게, 진행자가 찍은 뒤 닫아주세요.</div>
+        </div>
         <div class="card keys">
           <kbd>1</kbd> <kbd>3</kbd> <kbd>5</kbd> 초 재생 · <kbd>Space</kbd> 정답 · <kbd>→</kbd> 다음<br>
           <kbd>P</kbd> 계속 듣기/멈춤 · <kbd>S</kbd> 건너뛰기 · <kbd>A</kbd> Apple Music에서 열기
@@ -243,7 +278,7 @@ select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);bo
   <section class="screen" id="scMg">
     <div class="sub" style="margin-top:0">
       <h2>곡 확인</h2>
-      <p class="hint">Apple Music에서 찾은 곡이 맞는지 확인하는 곳이에요. ▶로 3초 들어보고, 다른 곡이 잡혔으면 '다시 찾기'나 '빼기'를 누르세요. '전체 찾기'를 한 번 눌러두면 게임 중 대기 시간이 없어요.</p>
+      <p class="hint">Apple Music에서 찾은 곡이 맞는지 확인하는 곳이에요. ▶로 3초 들어보고, 다른 곡이 잡혔으면 '다시 찾기'를 누르세요. '전체 찾기'를 한 번 눌러두면 게임 중 대기 시간이 없어요.</p>
       <div class="row" style="margin-bottom:14px">
         <select id="mgCat"></select>
         <span class="lbl" id="mgInfo"></span>
@@ -416,7 +451,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 function show(id){$$(".screen").forEach(e=>e.classList.toggle("on",e.id===id))}
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2000)}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
-const usable=c=>CATS[c].songs.filter((_,i)=>{const o=C[key(c,i)]||{};return !o.out&&!o.miss}).length;
+const usable=c=>CATS[c].songs.length;
 
 let curGroup=null, picked=new Set();
 $$(".cat").forEach(b=>b.onclick=()=>openGroup(b.dataset.cat));
@@ -430,11 +465,46 @@ function renderChips(){
 
 /* ───────── 게임 ───────── */
 let Q=[],qi=0,teams=[{n:"A팀",s:0},{n:"B팀",s:0}];
+const ALLKEYS=Object.keys(CATS), COUNTS=[10,15,20,999];
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// 코드(시드·카테고리·문제 수)가 같으면 노트북과 폰에서 똑같은 순서
+function buildQ(mask,ci,seed){
+  const pool=[];ALLKEYS.forEach((k,b)=>{if(mask&(1<<b))CATS[k].songs.forEach((_,i)=>pool.push(song(k,i)))});
+  const r=rng(seed);for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  return pool.slice(0,COUNTS[ci]);
+}
+function parseCode(t){const m=String(t||"").trim().match(/^(\d{4})\s*-\s*(\d{1,3})\s*-\s*(\d)$/);if(!m)return null;const mask=+m[2],ci=+m[3];if(!mask||mask>=(1<<ALLKEYS.length)||ci>3)return null;return{seed:+m[1],mask,ci}}
+let gameCode="";
 $("#btnStart").onclick=()=>{
-  let pool=[];picked.forEach(k=>CATS[k].songs.forEach((_,i)=>{const s=song(k,i),o=info(s);if(!o.out&&!o.miss)pool.push(s)}));
-  for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
-  Q=pool.slice(0,+$("#qCount").value);qi=0;teams.forEach(t=>t.s=0);renderTeams();show("scGame");loadQ();
+  let mask=0;ALLKEYS.forEach((k,b)=>{if(picked.has(k))mask|=1<<b});
+  const ci=Math.max(0,COUNTS.indexOf(+$("#qCount").value)), seed=1000+Math.floor(Math.random()*9000);
+  gameCode=`${seed}-${mask}-${ci}`; $("#gameCode").textContent=gameCode; $("#qrBox").style.display="none"; $("#qrBox").innerHTML=""; $("#btnQR").textContent="QR 보기";
+  Q=buildQ(mask,ci,seed);qi=0;teams.forEach(t=>t.s=0);renderTeams();show("scGame");loadQ();
 };
+function hostURL(){return location.origin+location.pathname+"#host="+gameCode}
+$("#btnQR").onclick=()=>{
+  const box=$("#qrBox"); if(box.style.display!=="none"){box.style.display="none";$("#btnQR").textContent="QR 보기";return}
+  box.style.display="block";$("#btnQR").textContent="QR 닫기";
+  const draw=()=>{box.innerHTML="";new QRCode(box,{text:hostURL(),width:170,height:170})};
+  if(window.QRCode) return draw();
+  const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
+  sc.onload=draw; sc.onerror=()=>{box.style.background="none";box.innerHTML=`<span class="lbl">QR을 못 불러왔어요. 폰에서 이 주소를 열거나 코드를 직접 넣어주세요.<br>${esc(hostURL())}</span>`}; document.head.appendChild(sc);
+};
+/* ───────── 진행자 폰 화면 ───────── */
+let HQ=[],hi=0;
+function openHost(code){const p=parseCode(code);if(!p){toast("코드를 확인해주세요 (예: 4821-63-2)");return}
+  HQ=buildQ(p.mask,p.ci,p.seed);hi=0;$("#hCode").textContent=code;show("scHost");renderHost()}
+async function renderHost(){
+  const s=HQ[hi]; if(!s) return;
+  $("#hNo").textContent=`${hi+1} / ${HQ.length}`;$("#hCat").textContent=CATS[s.cat].name;
+  $("#hT").textContent=s.title;$("#hA").textContent=s.artist+(s.memo?" · "+s.memo:"");
+  setLinks(s,"h"); const want=hi; await resolve(s); if(want===hi) setLinks(s,"h");
+  for(let j=hi+1;j<=hi+2&&j<HQ.length;j++) resolve(HQ[j]);
+}
+$("#hPrev").onclick=()=>{if(hi>0){hi--;renderHost()}};
+$("#hNext").onclick=()=>{if(hi<HQ.length-1){hi++;renderHost()}else toast("마지막 문제예요")};
+$("#btnJoin").onclick=()=>openHost($("#joinCode").value);
+if(location.hash.startsWith("#host=")) setTimeout(()=>openHost(decodeURIComponent(location.hash.slice(6))),0);
 const au=new Audio(); au.preload="auto";
 let mode="idle",clipSec=0,clipBase=0,raf=0,safety=0,vol=.9,loadTok=0;
 const cur=()=>Q[qi];
@@ -451,23 +521,24 @@ async function loadQ(){
   $("#startTxt").textContent=startOf(s)+"초"; lockSec(true); setLinks(s);
   setStatus(info(s).u?"불러오는 중…":"Apple Music에서 찾는 중…");
   const o=await resolve(s); if(tok!==loadTok) return;
-  if(!o){toast(`"${s.title}" 미리듣기를 못 찾아서 건너뛰어요`);return skip()}
+  if(!o){noPreview();return}
   setLinks(s); $("#artImg").src=o.a||""; $("#artMeta").innerHTML=`<b>${esc(o.t)}</b>${esc(o.ar)}<br>Apple Music 미리듣기`;
   au.src=o.u; au.load();
   await new Promise(r=>{const f=()=>{au.removeEventListener("canplaythrough",f);au.removeEventListener("error",f);r()};au.addEventListener("canplaythrough",f);au.addEventListener("error",f);setTimeout(f,6000)});
   if(tok!==loadTok) return;
   if(au.error){ // 미리듣기 주소가 바뀌었으면 다시 찾기
     if(!s._retried){s._retried=1;delete C[s.k].u;saveC();return loadQ()}
-    toast(`"${s.title}" 재생 실패 — 건너뛰어요`);return skip();
+    noPreview();return;
   }
   try{au.currentTime=startOf(s)}catch(e){}
   setStatus("준비 완료 — 1 · 3 · 5초를 눌러주세요"); lockSec(false); prefetch();
 }
-function setLinks(s){
-  const q=encodeURIComponent(`${s.artist} ${s.title}`), o=info(s);
-  $("#lnkApple").href=o.w||`https://music.apple.com/kr/search?term=${q}`;
-  $("#lnkYT").href=`https://www.youtube.com/results?search_query=${encodeURIComponent(`${s.artist} ${s.title} ${s.memo?"OST":"audio"}`)}`;
-  $("#lnkMelon").href=`https://www.melon.com/search/total/index.htm?q=${q}`;
+function noPreview(){$("#artImg").removeAttribute("src");$("#artMeta").textContent="";setStatus("미리듣기 없음 — 진행자가 직접 틀어주세요");lockSec(true)}
+function setLinks(s,pre){
+  const q=encodeURIComponent(`${s.artist} ${s.title}`), o=info(s), P=pre==="h"?["#hApple","#hYT","#hMelon"]:["#lnkApple","#lnkYT","#lnkMelon"];
+  $(P[0]).href=o.w||`https://music.apple.com/kr/search?term=${q}`;
+  $(P[1]).href=`https://www.youtube.com/results?search_query=${encodeURIComponent(`${s.artist} ${s.title} ${s.memo?"OST":"audio"}`)}`;
+  $(P[2]).href=`https://www.melon.com/search/total/index.htm?q=${q}`;
 }
 function prefetch(){for(let j=qi+1;j<=qi+3&&j<Q.length;j++) resolve(Q[j])}
 async function playClip(sec){
@@ -510,7 +581,7 @@ function reveal(){
 }
 function markWrong(s){const o=C[s.k]||{};C[s.k]={skip:[...(o.skip||[]),o.id].filter(Boolean),s:o.s};saveC()}
 function next(){stopAll();qi++;qi>=Q.length?endGame():loadQ()}
-function skip(){stopAll();Q.splice(qi,1);qi>=Q.length?endGame():loadQ()}
+function skip(){next()} // 폰과 순서를 맞추기 위해 건너뛰기 = 다음 문제
 function endGame(){
   stopAll();loadTok++;
   const r=[...teams].sort((a,b)=>b.s-a.s);
@@ -560,7 +631,6 @@ function renderMg(){
     b2.onclick=async()=>{if(o.out){delete C[s.k].out;saveC();renderMg();return}
       if(o.u){markWrong(s)} else {C[s.k]=Object.assign(C[s.k]||{},{miss:false})}
       toast("다시 찾는 중…");const r=await resolve(s,true);toast(r?"찾았어요: "+r.t:"못 찾았어요");renderMg()};
-    if(o.u){const x=document.createElement("button");x.textContent="빼기";x.onclick=()=>{C[s.k]=Object.assign(C[s.k]||{},{out:true});saveC();renderMg()};d.appendChild(x);d.style.gridTemplateColumns="24px 1.3fr 1.7fr auto auto auto"}
     box.appendChild(d);
   });
   $("#mgInfo").textContent=`찾음 ${CATS[c].songs.filter((_,i)=>(C[key(c,i)]||{}).u).length} / ${CATS[c].songs.length}곡`;
