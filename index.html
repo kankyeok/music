@@ -151,7 +151,7 @@ select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);bo
 <body>
 <div class="wrap">
   <header>
-    <div class="logo"><b>1초</b> 듣고 맞히기<small>멜론 · OST · 빌보드 음악퀴즈 · Apple Music 미리듣기 · v8</small></div>
+    <div class="logo"><b>1초</b> 듣고 맞히기<small>멜론 · OST · 빌보드 음악퀴즈 · Apple Music 미리듣기 · v9</small></div>
     <div class="row">
       <button class="ghost" id="btnHome">처음으로</button>
       <button class="ghost" id="btnManage">곡 확인</button>
@@ -165,7 +165,7 @@ select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);bo
       <button class="cat" data-cat="bb"><div class="em">🇺🇸</div><h3>빌보드 2000년대</h3><p>2000년대 가장 유명한<br>팝 히트곡</p></button>
     </div>
     <div class="join">📱 <b>진행자 폰으로 참가</b> — 노트북 게임 화면의 코드를 넣거나 QR을 찍으세요
-      <input id="joinCode" placeholder="예: 4821-63-2" inputmode="numeric"><button class="ghost" id="btnJoin">참가</button></div>
+      <input id="joinCode" placeholder="예: 4821-63-2 또는 4821632" inputmode="numeric"><button class="ghost" id="btnJoin">참가</button></div>
     <div class="sub" id="subPanel" style="display:none">
       <h2 id="subTitle"></h2>
       <p class="hint" id="subHint"></p>
@@ -473,7 +473,7 @@ function buildQ(mask,ci,seed){
   const r=rng(seed);for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
   return pool.slice(0,COUNTS[ci]);
 }
-function parseCode(t){const m=String(t||"").trim().match(/^(\d{4})\s*-\s*(\d{1,3})\s*-\s*(\d)$/);if(!m)return null;const mask=+m[2],ci=+m[3];if(!mask||mask>=(1<<ALLKEYS.length)||ci>3)return null;return{seed:+m[1],mask,ci}}
+function parseCode(t){const raw=String(t||"").trim();let m=raw.match(/^(\d{4})\D+(\d{1,3})\D+(\d)$/)||raw.replace(/\D/g,"").match(/^(\d{4})(\d{1,3})(\d)$/);if(!m)return null;const mask=+m[2],ci=+m[3];if(!mask||mask>=(1<<ALLKEYS.length)||ci>3)return null;return{seed:+m[1],mask,ci}}
 let gameCode="";
 $("#btnStart").onclick=()=>{
   let mask=0;ALLKEYS.forEach((k,b)=>{if(picked.has(k))mask|=1<<b});
