@@ -145,13 +145,19 @@ select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);bo
 .hbtn{display:block;flex:1;text-align:center;padding:16px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);font-weight:900;font-size:17px;text-decoration:none;margin-bottom:10px;font-family:inherit}
 .hbtn.apple{background:#fa2d48;border-color:#fa2d48;color:#fff;font-size:20px;padding:20px}
 .hbtn.nx{background:var(--yel);color:#1a1400;border-color:var(--yel)}
+.qrmodal{position:fixed;inset:0;background:rgba(5,3,15,.82);display:none;align-items:center;justify-content:center;z-index:20}
+.qrmodal.on{display:flex}
+.qrcard{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px;text-align:center;max-width:420px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.qrcard p{color:var(--mut);font-size:14px;line-height:1.6}
+#qrBig{background:#fff;padding:12px;border-radius:12px}
+#qrBig svg{display:block}
 .xbtn{margin-left:8px;padding:6px 10px;border-radius:8px;background:var(--panel2);color:var(--txt);border:1px solid var(--line);font-weight:700;font-size:13px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="logo"><b>1초</b> 듣고 맞히기<small>멜론 · OST · 빌보드 음악퀴즈 · Apple Music 미리듣기 · v10</small></div>
+    <div class="logo"><b>1초</b> 듣고 맞히기<small>멜론 · OST · 빌보드 음악퀴즈 · Apple Music 미리듣기 · v11</small></div>
     <div class="row">
       <button class="ghost" id="btnHome">처음으로</button>
       <button class="ghost" id="btnManage">곡 확인</button>
@@ -288,6 +294,16 @@ select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);bo
       <div class="mg-list" id="mgList"></div>
     </div>
   </section>
+</div>
+<div class="qrmodal" id="qrModal">
+  <div class="qrcard">
+    <h3>📱 진행자 폰 연결</h3>
+    <p>폰 카메라로 QR을 찍으면 진행자 화면(정답 + Apple Music 열기)이 열려요.</p>
+    <div id="qrBig"></div>
+    <p>또는 폰에서 첫 화면의 '진행자 폰으로 참가'에 코드 입력<br><b id="qrCodeTxt" style="font-size:26px;color:var(--yel)"></b></p>
+    <button class="big" id="qrClose">찍었어요 · 게임 시작</button>
+    <button class="ghost" id="qrSkip" style="margin-top:8px">폰 없이 진행</button>
+  </div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -480,7 +496,11 @@ $("#btnStart").onclick=()=>{
   const ci=Math.max(0,COUNTS.indexOf(+$("#qCount").value)), seed=1000+Math.floor(Math.random()*9000);
   gameCode=`${seed}-${mask}-${ci}`; $("#gameCode").textContent=gameCode; $("#qrBox").style.display="none"; $("#qrBox").innerHTML=""; $("#btnQR").textContent="QR 보기";
   Q=buildQ(mask,ci,seed);qi=0;teams.forEach(t=>t.s=0);renderTeams();show("scGame");loadQ();
+  $("#qrCodeTxt").textContent=gameCode;
+  try{const q=qrcode(0,"M");q.addData(hostURL());q.make();$("#qrBig").innerHTML=q.createSvgTag({cellSize:6,margin:2})}catch(e){$("#qrBig").style.display="none"}
+  $("#qrModal").classList.add("on");
 };
+$("#qrClose").onclick=$("#qrSkip").onclick=()=>$("#qrModal").classList.remove("on");
 function hostURL(){return location.origin+location.pathname+"#host="+gameCode}
 $("#btnQR").onclick=()=>{
   const box=$("#qrBox"); if(box.style.display!=="none"){box.style.display="none";$("#btnQR").textContent="QR 보기";return}
