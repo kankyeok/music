@@ -25,7 +25,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 .screen{display:none}.screen.on{display:block}
 
 /* 카테고리 */
-.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .cat{background:linear-gradient(160deg,var(--panel2),var(--panel));border:2px solid var(--line);border-radius:20px;padding:26px 22px;text-align:left;color:var(--txt);transition:.15s}
 .cat:hover{transform:translateY(-3px);border-color:var(--yel)}
 .cat .em{font-size:40px}
@@ -123,13 +123,15 @@ select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);bo
 .mg a{color:var(--cyan);font-size:13px;text-decoration:none;white-space:nowrap;font-weight:700}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
-@media(max-width:900px){.cats{grid-template-columns:1fr}.game{grid-template-columns:1fr}.mg{grid-template-columns:18px 1fr;}.mg input,.mg a{grid-column:2}}
+@media(max-width:1000px){.cats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cats{grid-template-columns:1fr}}
+@media(max-width:900px){.game{grid-template-columns:1fr}.mg{grid-template-columns:18px 1fr;}.mg input,.mg a{grid-column:2}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="logo"><b>1초</b> 듣고 맞히기<small>멜론 · OST · 빌보드 음악퀴즈 · 유튜브 · v17</small></div>
+    <div class="logo"><b>1초</b> 듣고 맞히기<small>멜론 · OST · 빌보드 음악퀴즈 · 유튜브 · v18</small></div>
     <div class="row">
       <a class="ghost" href="./" style="text-decoration:none">← 게임 선택</a>
       <button class="ghost" id="btnHome">처음으로</button>
@@ -144,6 +146,7 @@ select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);bo
       <button class="cat" data-cat="melon"><div class="em">🍈</div><h3>멜론 TOP100</h3><p>차트 상위권 국내 히트곡<br>2000 · 2010 · 2020년대</p></button>
       <button class="cat" data-cat="ost"><div class="em">🎬</div><h3>드라마 · 영화 OST</h3><p>한국 드라마 명 OST와<br>영화 대표곡</p></button>
       <button class="cat" data-cat="bb"><div class="em">🇺🇸</div><h3>빌보드 히트곡</h3><p>2010~2020년대<br>대표 팝 히트곡</p></button>
+      <button class="cat" data-cat="all"><div class="em">🎲</div><h3>전부 섞기</h3><p>멜론 · OST · 빌보드<br>모든 곡에서 랜덤 출제</p></button>
     </div>
     <div class="sub" id="subPanel" style="display:none">
       <h2 id="subTitle"></h2>
@@ -297,7 +300,8 @@ const CATS = {
 const GROUPS = {
   melon:{title:"🍈 멜론 TOP100 — 연대 고르기", hint:"여러 개 고르면 섞어서 출제돼요.", keys:["m00","m10","m20"]},
   ost:{title:"🎬 OST — 드라마 / 영화", hint:"둘 다 고르면 섞어서 출제돼요.", keys:["drama","movie"]},
-  bb:{title:"🇺🇸 빌보드 히트곡", hint:"2010~2020년대 대표 팝 히트곡.", keys:["bb"]}
+  bb:{title:"🇺🇸 빌보드 히트곡", hint:"2010~2020년대 대표 팝 히트곡.", keys:["bb"]},
+  all:{title:"🎲 전부 섞기", hint:"멜론 TOP100 · 드라마/영화 OST · 빌보드를 모두 섞어서 출제해요. 빼고 싶은 건 눌러서 끄세요.", keys:["m00","m10","m20","drama","movie","bb"]}
 };
 
 /* ───────── 저장된 사용자 수정 (링크/시작초) ───────── */
@@ -406,7 +410,7 @@ function renderChips(){
     b.onclick=()=>{picked.has(k)?picked.delete(k):picked.add(k);renderChips()};
     box.appendChild(b);
   });
-  const n=[...picked].reduce((a,k)=>a+readyCount(k),0);
+  const n=new Set([...picked].flatMap(k=>CATS[k].songs.map(s=>s[0].toLowerCase().replace(/[^0-9a-z가-힣]/g,'')))).size;
   $("#readyInfo").textContent=`총 ${n}곡 (링크 없는 곡은 자동으로 찾아서 재생)`;
   $("#btnStart").disabled=n===0;
 }
@@ -416,7 +420,7 @@ const TOT="quizTotalV1";
 function totGet(){try{const d=JSON.parse(localStorage.getItem(TOT)||"null");if(d&&d.games)return d}catch(e){}return{teams:[],games:[]}}
 let Q=[], qi=0, recorded=false, teams=(totGet().teams.length?totGet().teams:["A팀","B팀"]).map(n=>({n,s:0}));
 $("#btnStart").onclick=()=>{
-  let pool=[]; picked.forEach(k=>CATS[k].songs.forEach((_,i)=>{const s=song(k,i); if(!s.dead) pool.push(s)}));
+  let pool=[]; const seen=new Set(); picked.forEach(k=>CATS[k].songs.forEach((_,i)=>{const s=song(k,i); const t=s.title.toLowerCase().replace(/[^0-9a-z가-힣]/g,''); if(!s.dead&&!seen.has(t)){seen.add(t);pool.push(s)}}));
   for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
   Q=pool.slice(0,+$("#qCount").value); qi=0; recorded=false; teams.forEach(t=>t.s=0); renderTeams();
   show("scGame"); loadQ();
