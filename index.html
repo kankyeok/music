@@ -129,7 +129,7 @@ select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);bo
 <body>
 <div class="wrap">
   <header>
-    <div class="logo"><b>1초</b> 듣고 맞히기<small>멜론 · OST · 빌보드 음악퀴즈 · 유튜브 · v14</small></div>
+    <div class="logo"><b>1초</b> 듣고 맞히기<small>멜론 · OST · 빌보드 음악퀴즈 · 유튜브 · v15</small></div>
     <div class="row">
       <button class="ghost" id="btnHome">처음으로</button>
       <button class="ghost" id="btnManage">곡 관리 / 링크 넣기</button>
@@ -708,7 +708,10 @@ function renderMg(){
       <a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">🔍 검색</a>`;
     const [u,st]=d.querySelectorAll("input");
     u.onchange=()=>{const id=parseId(u.value); if(id===null){toast("유튜브 주소를 확인해주세요");return}
-      OV[key(c,i)]=Object.assign(OV[key(c,i)]||{},{id,broken:false,tried:true}); saveOV(); toast(id?"저장됨":"링크 삭제됨"); renderMg()};
+      // 주소에 시작 시간(t=35, t=1m5s, start=35)이 있으면 그대로 시작 지점으로
+      const tm=u.value.match(/[?&](?:t|start)=(?:(\d+)m)?(\d+)s?/); const patch={id,broken:false,tried:true};
+      if(tm){patch.s=(+(tm[1]||0))*60+(+tm[2]);patch.sa=1}
+      OV[key(c,i)]=Object.assign(OV[key(c,i)]||{},patch); saveOV(); toast(id?(tm?`저장됨 · ${patch.s}초부터`:"저장됨"):"링크 삭제됨"); renderMg()};
     st.onchange=()=>{OV[key(c,i)]=Object.assign(OV[key(c,i)]||{},{s:Math.max(0,+st.value||0),sa:1});saveOV();toast("시작 지점 저장")};
     box.appendChild(d);
   });
