@@ -129,7 +129,7 @@ select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);bo
 <body>
 <div class="wrap">
   <header>
-    <div class="logo"><b>1초</b> 듣고 맞히기<small>멜론 · OST · 빌보드 음악퀴즈 · 유튜브 · v16</small></div>
+    <div class="logo"><b>1초</b> 듣고 맞히기<small>멜론 · OST · 빌보드 음악퀴즈 · 유튜브 · v17</small></div>
     <div class="row">
       <a class="ghost" href="./" style="text-decoration:none">← 게임 선택</a>
       <button class="ghost" id="btnHome">처음으로</button>
@@ -141,9 +141,9 @@ select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);bo
   <!-- 1. 카테고리 -->
   <section class="screen on" id="scCat">
     <div class="cats">
-      <button class="cat" data-cat="melon"><div class="em">🍈</div><h3>멜론 TOP100</h3><p>차트 상위권 국내 히트곡<br>90년대 후반 · 2000 · 2010 · 2020년대</p></button>
+      <button class="cat" data-cat="melon"><div class="em">🍈</div><h3>멜론 TOP100</h3><p>차트 상위권 국내 히트곡<br>2000 · 2010 · 2020년대</p></button>
       <button class="cat" data-cat="ost"><div class="em">🎬</div><h3>드라마 · 영화 OST</h3><p>한국 드라마 명 OST와<br>영화 대표곡</p></button>
-      <button class="cat" data-cat="bb"><div class="em">🇺🇸</div><h3>빌보드 2000년대</h3><p>2000년대 가장 유명한<br>팝 히트곡</p></button>
+      <button class="cat" data-cat="bb"><div class="em">🇺🇸</div><h3>빌보드 히트곡</h3><p>2010~2020년대<br>대표 팝 히트곡</p></button>
     </div>
     <div class="sub" id="subPanel" style="display:none">
       <h2 id="subTitle"></h2>
@@ -249,96 +249,62 @@ select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);bo
 <script>
 /* ───────── 곡 데이터: [제목, 가수, 유튜브ID, 시작초, 메모] ───────── */
 const CATS = {
-  m90:{name:"90년대 후반", group:"melon", songs:[
-    ["캔디","H.O.T.",""],["행복","H.O.T.",""],["전사의 후예","H.O.T.",""],
-    ["커플","젝스키스",""],["기사도","젝스키스",""],
-    ["영원한 사랑","핑클",""],["내 남자친구에게","핑클",""],
-    ["I'm Your Girl","S.E.S.",""],["Dreams Come True","S.E.S.",""],
-    ["어머님께","god",""],["To Heaven","조성모",""],["초대","엄정화",""],
-    ["애상","쿨",""],["회상","터보",""],["꿍따리 샤바라","클론",""],
-    ["와","이정현",""],["나나나","유승준",""],["말해줘","지누션",""],
-    ["DOC와 춤을","DJ DOC",""],["그녀와의 이별","김현정",""]
-  ]},
   m00:{name:"2000년대", group:"melon", songs:[
-    ["Gee","소녀시대","U7mPqycQ0tQ"],["소원을 말해봐 (Genie)","소녀시대","6SwiSpudKWI"],
-    ["Sorry, Sorry","슈퍼주니어","x6QA3m58DQw"],
-    ["Tell Me","원더걸스",""],["Nobody","원더걸스",""],
-    ["거짓말","빅뱅",""],["하루하루","빅뱅",""],["붉은 노을","빅뱅",""],
-    ["주문 (MIROTIC)","동방신기",""],["미쳤어","손담비",""],["미스터","카라",""],
-    ["10 Minutes","이효리",""],["Abracadabra","브라운아이드걸스",""],
-    ["I Don't Care","2NE1",""],["라라라","SG워너비",""],["벌써 일년","브라운아이즈",""],
-    ["가시","버즈",""],["아시나요","조성모",""],["너를 위해","임재범",""],["사랑했나봐","윤도현",""]
+    ["비밀번호 486","윤하",""],["아시나요","조성모",""],["Run To You","DJ DOC",""],["벌써 일년","브라운 아이즈",""],
+    ["10 Minutes","이효리",""],["보고 싶다","김범수",""],["내가 웃는게 아니야","리쌍",""],["눈의 꽃","박효신",""],
+    ["내 여자라니까","이승기",""],["가시","버즈",""],["남자를 몰라","버즈",""],["거리에서","성시경",""],
+    ["거짓말","빅뱅",""],["Tell Me","원더걸스",""],["Gee","소녀시대","U7mPqycQ0tQ"],["누난 너무 예뻐 (Replay)","샤이니",""],
+    ["U-Go-Girl","이효리",""],["Abracadabra","브라운 아이드 걸스",""],["Heartbeat","2PM",""]
   ]},
   m10:{name:"2010년대", group:"melon", songs:[
-    ["좋은 날","아이유","jeqdYqsrsA0"],["너랑 나","아이유","NJR8Inf77Ac"],["스물셋","아이유","42Gtm4-Ax2U"],
-    ["팔레트","아이유","d9IxdwEFk1c"],["밤편지","아이유","BzYnNdJhZQw"],["Blueming","아이유","D1PvIWdJ8xo"],
-    ["내가 제일 잘 나가","2NE1","j7_lSP8Vc3o"],["강남스타일","싸이","9bZkp7q19f0"],["젠틀맨","싸이","ASO_zypdnsQ"],
-    ["FANTASTIC BABY","빅뱅","AAbokV76tkU"],["뱅뱅뱅","빅뱅","2ips2mM7Zqw"],["으르렁","EXO","I3dezFzsNss"],
-    ["CHEER UP","트와이스","c7rCyll5AeY"],["TT","트와이스","ePpPVE-GGJw"],["LIKEY","트와이스","V2hlQkVJZhE"],
-    ["What is Love?","트와이스","i0p1bmr0EmE"],["휘파람","블랙핑크","dISNgvVpWlo"],["마지막처럼","블랙핑크","Amq-qlqbjYA"],
-    ["뚜두뚜두","블랙핑크","IHNzOHi8sJs"],["빨간 맛","레드벨벳","WyiIGEHQP8o"],
-    ["봄날","방탄소년단","xEeFrLSkMm8"],["DNA","방탄소년단","MBdVXkSdhwU"],["작은 것들을 위한 시","방탄소년단","XsX3ATc3FbA"],
-    ["벚꽃 엔딩","버스커 버스커",""],["우주를 줄게","볼빨간사춘기",""],["좋니","윤종신",""],["위아래","EXID",""]
+    ["죽어도 못 보내","2AM",""],["Oh!","소녀시대",""],["Bad Girl Good Girl","미쓰에이",""],["좋은 날","아이유","jeqdYqsrsA0"],
+    ["연결고리","바비",""],["벚꽃 엔딩","버스커 버스커",""],["강남스타일","싸이","9bZkp7q19f0"],["으르렁","EXO","I3dezFzsNss"],
+    ["눈, 코, 입","태양",""],["야생화","박효신",""],["위아래","EXID",""],["뱅뱅뱅","빅뱅","2ips2mM7Zqw"],
+    ["밤편지","아이유","BzYnNdJhZQw"],["DNA","방탄소년단","MBdVXkSdhwU"],["빨간 맛","레드벨벳","WyiIGEHQP8o"],["뚜두뚜두","BLACKPINK","IHNzOHi8sJs"],
+    ["사계","태연",""],["METEOR","창모",""],["좋니","윤종신",""],["TT","트와이스","ePpPVE-GGJw"]
   ]},
   m20:{name:"2020년대", group:"melon", songs:[
-    ["아무노래","지코","UuV2BmJ1p_I"],["Dynamite","방탄소년단","gdZLi9oWNZg"],["Butter","방탄소년단","WMweEpGlu_U"],
-    ["How You Like That","블랙핑크","ioNng23DkIM"],["LILAC","아이유","v7bnOxV4jAc"],["Celebrity","아이유","0-q1KafFCLU"],
-    ["Next Level","aespa","4TWR90KJl84"],["Supernova","aespa","phuiiNCxRMg"],
-    ["ELEVEN","IVE","--FmExEAsM8"],["LOVE DIVE","IVE","Y8JFxS1HlDo"],["I AM","IVE","6ZUIwj3FgUY"],
-    ["Hype Boy","NewJeans","11cta61wi0g"],["Ditto","NewJeans","pSUydWEqKwE"],["OMG","NewJeans","sVTy_wmn5SU"],["Super Shy","NewJeans","ArmDp-zijuc"],
-    ["TOMBOY","(여자)아이들","Jh4QFaPmdss"],["퀸카 (Queencard)","(여자)아이들","7HDeem-JaSY"],
-    ["ANTIFRAGILE","LE SSERAFIM","pyf8cbqyfPs"],["APT.","로제 & Bruno Mars","ekr2nIex040"],
-    ["신호등","이무진",""],["사건의 지평선","윤하",""],["밤양갱","비비",""],["Magnetic","아일릿",""],["고민중독","QWER",""]
+    ["Dynamite","방탄소년단","gdZLi9oWNZg"],["아무노래","지코","UuV2BmJ1p_I"],["Next Level","aespa","4TWR90KJl84"],["LOVE DIVE","IVE","Y8JFxS1HlDo"],
+    ["Hype Boy","NewJeans","11cta61wi0g"],["첫 만남은 계획대로 되지 않아","TWS",""],["밤양갱","비비",""],["체포하겠어","아일릿",""],
+    ["Supernova","aespa","phuiiNCxRMg"],["APT.","로제 & Bruno Mars","ekr2nIex040"],["HOME SWEET HOME","G-DRAGON",""],["Drowning","WOODZ",""],
+    ["RUDE!","Hearts2Hearts",""],["REDRED","CORTIS",""],["꿈꾸던 어른이 되었나요?","머무르",""]
   ]},
   drama:{name:"드라마 OST", group:"ost", songs:[
-    ["Stay With Me","찬열 & 펀치","pcKR0LPwoYs",0,"도깨비"],["Beautiful","크러쉬","",0,"도깨비"],
-    ["Always","윤미래","",0,"태양의 후예"],["Everytime","첸 & 펀치","",0,"태양의 후예"],
-    ["처음부터 지금까지","류","",0,"겨울연가"],["걱정말아요 그대","이적","",0,"응답하라 1988"],["소녀","오혁","",0,"응답하라 1988"],
-    ["시작","가호","",0,"이태원 클라쓰"],["그때 그 아인","김필","",0,"이태원 클라쓰"],["아로하","조정석","",0,"슬기로운 의사생활"],
-    ["소나기","이클립스","",0,"선재 업고 튀어"],["Paradise","T-Max","",0,"꽃보다 남자"],["Perhaps Love","하울 & 제이","",0,"궁"],
-    ["너였다면","정승환","",0,"또 오해영"],["시간을 거슬러","린","",0,"해를 품은 달"],
-    ["그대라는 시","태연","",0,"호텔 델루나"],["Done For Me","펀치","",0,"호텔 델루나"],["사랑인가 봐","멜로망스","",0,"사내맞선"]
+    ["눈의 꽃","박효신","",0,"미안하다, 사랑한다"],["응급실","izi","",0,"쾌걸춘향"],["Perhaps Love (사랑인가요)","하울 & 제이","",0,"궁"],
+    ["만약에","태연","",0,"쾌도 홍길동"],["Paradise","T-Max","",0,"꽃보다 남자"],["잊지 말아요","백지영","",0,"아이리스"],
+    ["시간을 거슬러","린","",0,"해를 품은 달"],["All For You","서인국 & 정은지","",0,"응답하라 1997"],["너의 모든 순간","성시경","",0,"별에서 온 그대"],
+    ["Beautiful","크러쉬","",0,"도깨비"],["You Are My Everything","거미","",0,"태양의 후예"],["시작","가호","",0,"이태원 클라쓰"],
+    ["아로하","조정석","",0,"슬기로운 의사생활"],["사랑인가 봐","멜로망스","",0,"사내맞선"],["너였다면","정승환","",0,"또 오해영"]
   ]},
   movie:{name:"영화 OST", group:"ost", songs:[
-    ["I Will Always Love You","Whitney Houston","3JWTaaS7LdU",0,"보디가드"],
-    ["Let It Go","Idina Menzel","L0MK7qz13bU",0,"겨울왕국"],["Into the Unknown","Idina Menzel & AURORA","gIOyB9ZXn8s",0,"겨울왕국 2"],
-    ["How Far I'll Go","Auli'i Cravalho","cPAbx5kgCJo",0,"모아나"],["Happy","Pharrell Williams","ZbZSe6N_BXs",0,"슈퍼배드 2"],
-    ["See You Again","Wiz Khalifa ft. Charlie Puth","RgKAFK5djSk",0,"분노의 질주: 더 세븐"],
-    ["Shallow","Lady Gaga & Bradley Cooper","bo_efYhYU2A",0,"스타 이즈 본"],
-    ["Can't Stop the Feeling!","Justin Timberlake","ru0K8uYEZWw",0,"트롤"],["Skyfall","Adele","DeumyOzKqgI",0,"007 스카이폴"],
-    ["This Is Me","Keala Settle","XLFEvHWD_NE",0,"위대한 쇼맨"],["City of Stars","Ryan Gosling & Emma Stone","GTWqwSNQCcg",0,"라라랜드"],
-    ["What Was I Made For?","Billie Eilish","cW8VLC9nnTo",0,"바비"],["Eye of the Tiger","Survivor","btPJPFnesV4",0,"록키 3"],
-    ["Stayin' Alive","Bee Gees","fNFzfwLM72c",0,"토요일 밤의 열기"],["Lose Yourself","Eminem","_Yhyp-_hX2s",0,"8 마일"],
-    ["Bohemian Rhapsody","Queen","fJ9rUzIMcZQ",0,"보헤미안 랩소디"],
-    ["My Heart Will Go On","Celine Dion","",0,"타이타닉"],["A Whole New World","","",0,"알라딘"],["Golden","HUNTR/X","",0,"케이팝 데몬 헌터스"]
+    ["Let It Go","Idina Menzel","L0MK7qz13bU",0,"겨울왕국"],["Butterfly","러브홀릭스","",0,"국가대표"],["Maria","김아중","",0,"미녀는 괴로워"],
+    ["풍문으로 들었소","장기하와 얼굴들","",0,"범죄와의 전쟁: 나쁜놈들 전성시대"],["This Is Me","Keala Settle","XLFEvHWD_NE",0,"위대한 쇼맨"],
+    ["Eye of the Tiger","Survivor","btPJPFnesV4",0,"록키 3"],["See You Again","Wiz Khalifa ft. Charlie Puth","RgKAFK5djSk",0,"분노의 질주: 더 세븐"],
+    ["City of Stars","Ryan Gosling & Emma Stone","GTWqwSNQCcg",0,"라라랜드"]
   ]},
-  bb:{name:"빌보드 2000년대", group:"bb", songs:[
-    ["Hey Ya!","OutKast","PWgvGjAhvIw"],["Crazy in Love","Beyoncé ft. Jay-Z","ViwtNLUqkMY"],["Umbrella","Rihanna ft. Jay-Z","CvBfHwUxHIk"],
-    ["Yeah!","Usher ft. Lil Jon & Ludacris","GxBSyx85Kp8"],["Toxic","Britney Spears","LOZuxwVk7TU"],["Hips Don't Lie","Shakira ft. Wyclef Jean","DUT5rEU6pqM"],
-    ["In Da Club","50 Cent","5qm8PH4xAss"],["Single Ladies","Beyoncé","4m1EFMoRFvY"],["Poker Face","Lady Gaga","bESGLojNYSo"],
-    ["Just Dance","Lady Gaga","2Abk1jAONjw"],["I Gotta Feeling","Black Eyed Peas","uSD4vsh1zDA"],["Since U Been Gone","Kelly Clarkson","R7UrFYvl5TE"],
-    ["Gold Digger","Kanye West ft. Jamie Foxx","6vwNcNOTVzY"],["Irreplaceable","Beyoncé","2EwViQxSJJQ"],["Hey There Delilah","Plain White T's","h_m-BjrxmgI"],
-    ["Apologize","Timbaland ft. OneRepublic","ZSM3w1v-A_Y"],["Bleeding Love","Leona Lewis","Vzo-EL_62fQ"],["Low","Flo Rida ft. T-Pain","U2waT9TxPU0"],
-    ["SexyBack","Justin Timberlake","3gOHvDP_vCs"],["Hot in Herre","Nelly","GeZZr_p6vB8"],["Without Me","Eminem","YVkUvmDQ3HY"],
-    ["Complicated","Avril Lavigne","5NPBIwQyPWE"],["Viva la Vida","Coldplay","dvgZkm1xWPE"],["Clocks","Coldplay","d020hcWA_Wg"],
-    ["Mr. Brightside","The Killers","gGdGFtwCNBE"],["Boulevard of Broken Dreams","Green Day","Soa3gO7tL-c"],["Bye Bye Bye","*NSYNC","Eo-KmOd3i7s"],
-    ["Oops!... I Did It Again","Britney Spears","CduA0TULnow"],["In the End","Linkin Park","eVTXPUF4Oz4"],["Numb","Linkin Park","kXYiU_JCYtU"],
-    ["Halo","Beyoncé","bnVUHWCynig"],["Crazy","Gnarls Barkley","-N4jf6rtyuw"],["Love Story","Taylor Swift","8xg3vE8Ie_E"],
-    ["Party in the U.S.A.","Miley Cyrus","M11SvDtPBhA"],["Disturbia","Rihanna","E1mU6h4Xdxc"],["Rehab","Amy Winehouse","KUmZp8pR1uc"],
-    ["Hollaback Girl","Gwen Stefani","Kgjkth6BRRY"],["Seven Nation Army","The White Stripes","0J2QdDbelmY"]
+  bb:{name:"빌보드 히트곡", group:"bb", songs:[
+    ["Uptown Funk","Mark Ronson ft. Bruno Mars","OPf0YbXqDm0"],["Shape of You","Ed Sheeran","JGwWNGJdvx8"],["Moves Like Jagger","Maroon 5 ft. Christina Aguilera","iEPTlhBmwRg"],
+    ["Call Me Maybe","Carly Rae Jepsen","fWNaR-rxAic"],["Happy","Pharrell Williams","ZbZSe6N_BXs"],["bad guy","Billie Eilish","DyDfgMOUjCI"],
+    ["APT.","ROSÉ & Bruno Mars","ekr2nIex040"],["Dynamite","방탄소년단","gdZLi9oWNZg"],["STAY","The Kid LAROI & Justin Bieber","kTJczUoc26U"],
+    ["2002","Anne-Marie","Il-an3K9pjg"],["We Are Never Ever Getting Back Together","Taylor Swift","WA4iX5D9Z64"],["Closer","The Chainsmokers ft. Halsey","PT2_F-1esPk"],
+    ["Sugar","Maroon 5","09R8_2nJtjg"],["Hello","Adele","YQHsXMglC9A"],["Espresso","Sabrina Carpenter","eVli-tstM5E"],
+    ["As It Was","Harry Styles","H5v3kku4y6Q"],["Levitating","Dua Lipa","TUVcZfQe-Kw"],["Peaches","Justin Bieber ft. Daniel Caesar & Giveon","tQ0yjYUFKAE"],
+    ["Despacito (Remix)","Luis Fonsi & Daddy Yankee ft. Justin Bieber",""],["Just the Way You Are","Bruno Mars","LjhCEhWiKXk"],["Havana","Camila Cabello","BQ0mxQXmLsk"],
+    ["Seven (feat. Latto)","정국","QU9c0053UAU"],["Rolling in the Deep","Adele","rYEDA3JcQqw"],["See You Again","Wiz Khalifa ft. Charlie Puth","RgKAFK5djSk"],
+    ["Love Yourself","Justin Bieber","oyEuk8j8imI"]
   ]}
 };
 const GROUPS = {
-  melon:{title:"🍈 멜론 TOP100 — 연대 고르기", hint:"여러 개 고르면 섞어서 출제돼요.", keys:["m90","m00","m10","m20"]},
+  melon:{title:"🍈 멜론 TOP100 — 연대 고르기", hint:"여러 개 고르면 섞어서 출제돼요.", keys:["m00","m10","m20"]},
   ost:{title:"🎬 OST — 드라마 / 영화", hint:"둘 다 고르면 섞어서 출제돼요.", keys:["drama","movie"]},
-  bb:{title:"🇺🇸 빌보드 2000년대", hint:"2000년대 대표 팝 히트곡.", keys:["bb"]}
+  bb:{title:"🇺🇸 빌보드 히트곡", hint:"2010~2020년대 대표 팝 히트곡.", keys:["bb"]}
 };
 
 /* ───────── 저장된 사용자 수정 (링크/시작초) ───────── */
 const LS="mq_overrides_v1";
 let OV={}; try{OV=JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){OV={}}
 function saveOV(){try{localStorage.setItem(LS,JSON.stringify(OV))}catch(e){}}
-const key=(c,i)=>c+":"+i;
+const key=(c,i)=>{const s=CATS[c].songs[i];return c+":"+s[0]+"|"+s[1]};
 function song(c,i){
   const s=CATS[c].songs[i], o=OV[key(c,i)]||{};
   return {cat:c,i,title:s[0],artist:s[1],id:o.id!==undefined?o.id:s[2],start:o.s!==undefined?o.s:(s[3]||0),memo:s[4]||"",broken:!!o.broken,dead:false,auto:!!o.auto,tried:!!o.tried,audio:!!o.audio};
