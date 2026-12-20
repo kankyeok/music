@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#2a1f5c 0%,#0d0b1a 60%);color:#f4f1ff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px}
+body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#2a1f5c 0%,#0d0b1a 60%);color:#f4f1ff;min-height:100vh;display:flex;justify-content:center;padding:40px 28px}
 .box{width:100%;max-width:980px}
 h1{font-size:clamp(34px,5vw,54px);font-weight:900;letter-spacing:-1.5px;line-height:1.1}
 h1 b{color:#ffe14d}
@@ -21,6 +21,22 @@ a.game p{font-size:16px;line-height:1.6;opacity:.85}
 a.game .go{position:absolute;right:26px;bottom:24px;font-weight:900;font-size:18px}
 .music{background:linear-gradient(150deg,#ff4fa3,#7a2cff)}
 .pic{background:linear-gradient(150deg,#c8f04a,#2fbf9b);color:#10131e}
+.board{margin-top:26px;background:#17142b;border:1px solid #2f2a55;border-radius:22px;padding:24px}
+.board h2{font-size:22px;font-weight:900;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.board .hint{color:#a39dc9;font-size:14px;margin-top:6px}
+.names{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+.names input{background:#211d3d;border:1px solid #2f2a55;border-radius:10px;color:#f4f1ff;padding:11px 12px;font-size:16px;font-family:inherit;width:140px}
+.btn{background:#211d3d;border:1px solid #2f2a55;color:#f4f1ff;border-radius:10px;padding:10px 14px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}
+.btn.y{background:#ffe14d;color:#1a1400;border-color:#ffe14d}
+.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:18px}
+.tc{background:#211d3d;border-radius:16px;padding:16px 18px;border:2px solid transparent}
+.tc.win{border-color:#ffe14d}
+.tc .n{font-weight:900;font-size:18px}
+.tc .s{font-size:44px;font-weight:900;color:#ffe14d;line-height:1.1;margin:4px 0}
+.tc .d{color:#a39dc9;font-size:13px}
+.log{margin-top:18px;font-size:14px;color:#a39dc9}
+.log div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px dashed #2f2a55}
+.log button{background:none;border:none;color:#ff7a7a;cursor:pointer;font-size:13px;font-family:inherit}
 @media(max-width:700px){.grid{grid-template-columns:1fr}a.game{min-height:200px}}
 @media (prefers-reduced-motion:reduce){a.game{transition:none}}
 </style>
@@ -43,6 +59,41 @@ a.game .go{position:absolute;right:26px;bottom:24px;font-weight:900;font-size:18
       <span class="go">시작 →</span>
     </a>
   </div>
+  <section class="board" id="board">
+    <h2>🏆 종합 점수판 <span><button class="btn" id="resetAll">전체 초기화</button></span></h2>
+    <p class="hint">팀 이름을 여기서 정하면 두 게임에 똑같이 들어가요. 각 게임이 끝나면 점수가 자동으로 여기 더해져요. (사진 퀴즈는 최대 3팀)</p>
+    <div class="names" id="names"></div>
+    <div class="row"><button class="btn y" id="saveNames">팀 이름 저장</button> <button class="btn" id="addName">+ 팀</button></div>
+    <div class="tot" id="tot"></div>
+    <div class="log" id="log"></div>
+  </section>
 </div>
+<script>
+{
+const TOT="quizTotalV1";
+const get=()=>{try{const d=JSON.parse(localStorage.getItem(TOT)||"null");if(d&&d.games)return d}catch(e){}return{teams:[],games:[]}};
+const put=d=>{try{localStorage.setItem(TOT,JSON.stringify(d))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let names=get().teams.length?get().teams:["1팀","2팀"];
+function drawNames(){$("#names").innerHTML=names.map((n,i)=>`<input data-i="${i}" maxlength="14" value="${esc(n)}" aria-label="${i+1}번째 팀 이름">`).join("");
+  document.querySelectorAll("#names input").forEach(el=>el.oninput=()=>{names[+el.dataset.i]=el.value})}
+function draw(){
+  const d=get(), sum={}, per={};
+  d.games.forEach(g=>g.scores.forEach(x=>{const n=(x.n||"").trim();if(!n)return;sum[n]=(sum[n]||0)+(+x.s||0);per[n]=per[n]||{};per[n][g.game]=(per[n][g.game]||0)+(+x.s||0)}));
+  const order=[...new Set([...(d.teams||[]),...Object.keys(sum)])];
+  const max=Math.max(0,...order.map(n=>sum[n]||0));
+  $("#tot").innerHTML=order.length?order.map(n=>{const p=per[n]||{};return `<div class="tc${max>0&&(sum[n]||0)===max?" win":""}"><div class="n">${esc(n)}</div><div class="s">${sum[n]||0}</div><div class="d">🎵 음악 ${p["음악 퀴즈"]||0} · 🖼️ 사진 ${p["사진 퀴즈"]||0}</div></div>`}).join(""):'<div class="tc"><div class="d">아직 기록이 없어요</div></div>';
+  $("#log").innerHTML=d.games.length?"<b>게임 기록</b>"+d.games.map((g,i)=>`<div><span>${new Date(g.at).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"})} · ${esc(g.game)} — ${g.scores.map(x=>esc(x.n)+" "+x.s).join(", ")}</span><button data-del="${i}">지우기</button></div>`).join(""):"";
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const d=get();d.games.splice(+b.dataset.del,1);put(d);draw()});
+}
+$("#saveNames").onclick=()=>{const d=get();d.teams=names.map(n=>n.trim()).filter(Boolean);put(d);names=d.teams.length?d.teams:names;drawNames();draw();$("#saveNames").textContent="저장됨 ✓";setTimeout(()=>$("#saveNames").textContent="팀 이름 저장",1500)};
+$("#addName").onclick=()=>{if(names.length<6){names.push(`${names.length+1}팀`);drawNames()}};
+$("#resetAll").onclick=()=>{if(confirm("게임 기록과 점수를 모두 지울까요? (팀 이름은 남아요)")){const d=get();d.games=[];put(d);draw()}};
+addEventListener("storage",e=>{if(e.key===TOT)draw()});
+addEventListener("pageshow",draw);
+drawNames();draw();
+}
+</script>
 </body>
 </html>

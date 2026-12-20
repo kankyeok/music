@@ -129,7 +129,7 @@ select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);bo
 <body>
 <div class="wrap">
   <header>
-    <div class="logo"><b>1초</b> 듣고 맞히기<small>멜론 · OST · 빌보드 음악퀴즈 · 유튜브 · v15</small></div>
+    <div class="logo"><b>1초</b> 듣고 맞히기<small>멜론 · OST · 빌보드 음악퀴즈 · 유튜브 · v16</small></div>
     <div class="row">
       <a class="ghost" href="./" style="text-decoration:none">← 게임 선택</a>
       <button class="ghost" id="btnHome">처음으로</button>
@@ -446,11 +446,13 @@ function renderChips(){
 }
 
 /* ───────── 게임 상태 ───────── */
-let Q=[], qi=0, teams=[{n:"A팀",s:0},{n:"B팀",s:0}];
+const TOT="quizTotalV1";
+function totGet(){try{const d=JSON.parse(localStorage.getItem(TOT)||"null");if(d&&d.games)return d}catch(e){}return{teams:[],games:[]}}
+let Q=[], qi=0, recorded=false, teams=(totGet().teams.length?totGet().teams:["A팀","B팀"]).map(n=>({n,s:0}));
 $("#btnStart").onclick=()=>{
   let pool=[]; picked.forEach(k=>CATS[k].songs.forEach((_,i)=>{const s=song(k,i); if(!s.dead) pool.push(s)}));
   for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
-  Q=pool.slice(0,+$("#qCount").value); qi=0; teams.forEach(t=>t.s=0); renderTeams();
+  Q=pool.slice(0,+$("#qCount").value); qi=0; recorded=false; teams.forEach(t=>t.s=0); renderTeams();
   show("scGame"); loadQ();
 };
 
@@ -652,6 +654,7 @@ function next(){stopLoop();$("#btnFree").textContent="▶ 계속 듣기";qi++; q
 function skip(){Q.splice(qi,1); if(qi>=Q.length) endGame(); else loadQ()}
 function endGame(){
   stopLoop(); try{player.stopVideo()}catch(e){}
+  if(!recorded){recorded=true;try{const d=totGet();d.games.push({game:"음악 퀴즈",at:Date.now(),scores:teams.map(t=>({n:t.n.trim()||"팀",s:t.s}))});localStorage.setItem(TOT,JSON.stringify(d));toast("종합 점수판에 반영했어요")}catch(e){}}
   const r=[...teams].sort((a,b)=>b.s-a.s);
   $("#rank").innerHTML=r.map((t,i)=>`<div><span>${["🥇","🥈","🥉"][i]||"　"} ${esc(t.n)}</span><span>${t.s}점</span></div>`).join("");
   show("scEnd");
