@@ -81,6 +81,9 @@ select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);bo
 .answer{margin-top:16px;text-align:center;padding:18px;border-radius:16px;background:rgba(255,79,163,.1);border:1px solid rgba(255,79,163,.35);display:none}
 .answer.on{display:block;animation:pop .35s}
 @keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+.answer .w{display:none;font-size:42px;font-weight:900;color:var(--cyan);line-height:1.15;margin-bottom:8px;word-break:keep-all}
+.answer .w.on{display:block}
+.answer .w small{display:block;font-size:14px;color:var(--mut);font-weight:700;margin-bottom:2px}
 .answer .t{font-size:30px;font-weight:900}
 .answer .a{font-size:18px;color:var(--yel);font-weight:700;margin-top:4px}
 .answer .x{font-size:13px;color:var(--mut);margin-top:6px}
@@ -131,7 +134,7 @@ select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);bo
 <body>
 <div class="wrap">
   <header>
-    <div class="logo"><b>1초</b> 듣고 맞히기<small>멜론 · OST · 빌보드 음악퀴즈 · 유튜브 · v18</small></div>
+    <div class="logo"><b>1초</b> 듣고 맞히기<small>멜론 · OST · 빌보드 음악퀴즈 · 유튜브 · v19</small></div>
     <div class="row">
       <a class="ghost" href="./" style="text-decoration:none">← 게임 선택</a>
       <button class="ghost" id="btnHome">처음으로</button>
@@ -190,7 +193,7 @@ select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);bo
           <button class="mini" id="btnFree">▶ 계속 듣기</button>
           <button class="next" id="btnNext">다음 문제 →</button>
         </div>
-        <div class="answer" id="answer"><div class="t" id="aT"></div><div class="a" id="aA"></div><div class="x" id="aX"></div></div>
+        <div class="answer" id="answer"><div class="w" id="aW"></div><div class="t" id="aT"></div><div class="a" id="aA"></div><div class="x" id="aX"></div></div>
         <div class="err" id="err"></div>
       </div>
 
@@ -617,7 +620,8 @@ function lockSec(v){$$(".sec").forEach(b=>b.disabled=v)}
 function reveal(){
   if(!cur()) return; const s=cur();
   if(src==="ap"){setStatus("Apple Music 미리듣기로 재생한 곡")} else {$("#cover").classList.add("hide"); $(".screenbox").classList.add("revealed")}
-  $("#aT").textContent=s.title; $("#aA").textContent=s.artist; $("#aX").textContent=CATS[s.cat].name+(s.memo?" · "+s.memo:"");
+  const w=$("#aW"); if(s.memo){w.innerHTML=`<small>${s.cat==="drama"?"드라마":s.cat==="movie"?"영화":"작품"}</small>${esc(s.memo)}`;w.classList.add("on")}else{w.classList.remove("on")}
+  $("#aT").textContent=s.title; $("#aA").textContent=s.artist; $("#aX").textContent=CATS[s.cat].name;
   $("#answer").classList.add("on"); $("#peek").classList.add("show");
 }
 function next(){stopLoop();$("#btnFree").textContent="▶ 계속 듣기";qi++; qi>=Q.length?endGame():loadQ()}
