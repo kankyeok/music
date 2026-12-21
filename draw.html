@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>럭키드로우</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#f4f8fd;--ink:#14213d;--mut:#6b7a96;--blue:#2c6bd6;--sky:#dcebff;--line:#d6e2f3;--gold:#f2b632}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:radial-gradient(1000px 500px at 50% -10%,#ffffff 0%,var(--bg) 60%);color:var(--ink);min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:none}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:clamp(28px,4vw,42px);font-weight:900;letter-spacing:-1px}
+h1 b{color:var(--blue)}
+.sub{color:var(--mut);font-size:15px;margin-top:4px}
+.ghost{background:#fff;border:1px solid var(--line);color:var(--ink);padding:10px 14px;border-radius:12px;font-weight:700;font-size:14px;text-decoration:none}
+.ghost:hover{border-color:var(--blue)}
+.primary{background:var(--blue);color:#fff;padding:14px 26px;border-radius:14px;font-weight:900;font-size:17px;box-shadow:0 8px 24px rgba(44,107,214,.25)}
+.primary:disabled{opacity:.4;cursor:not-allowed}
+.screen{display:none}.screen.on{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1><b>럭키</b>드로우</h1><p class="sub">용기를 하나 고르면 제형이 스며들듯 사라지고 상품이 나타나요</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="ghost" href="./">← 게임 선택</a>
+      <button class="ghost" id="btnSetup">참여자 · 상품 설정</button>
+    </div>
+  </header>
+
+  <!-- 설정 -->
+  <style>
+  .setup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .box{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px}
+  .box h2{font-size:18px;font-weight:900;margin-bottom:4px}
+  .box p{color:var(--mut);font-size:13px;margin-bottom:12px}
+  .box textarea{width:100%;min-height:290px;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;line-height:1.7;font-family:inherit;resize:vertical;color:var(--ink)}
+  .cnt{font-size:13px;color:var(--mut);margin-top:6px}
+  .cnt.bad{color:#d64545;font-weight:700}
+  .go{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+  .note{color:var(--mut);font-size:14px;line-height:1.6}
+  @media(max-width:700px){.setup{grid-template-columns:1fr}}
+  </style>
+  <section class="screen" id="scSetup">
+    <div class="setup">
+      <div class="box"><h2>참여자</h2><p>한 줄에 한 명씩 적어주세요.</p><textarea id="tPeople" aria-label="참여자 목록"></textarea><div class="cnt" id="cPeople"></div></div>
+      <div class="box"><h2>상품</h2><p>한 줄에 하나씩 적어주세요. 참여자 수와 같아야 해요.</p><textarea id="tPrizes" aria-label="상품 목록"></textarea><div class="cnt" id="cPrizes"></div></div>
+    </div>
+    <div class="go">
+      <p class="note">시작하면 뽑는 순서가 무작위로 정해져요. 어떤 용기에 어떤 상품이 들었는지는 <b>누르는 순간</b> 남은 상품 중에서 무작위로 정해져서, 진행자도 미리 알 수 없어요.</p>
+      <button class="primary" id="btnStart">럭키드로우 시작</button>
+    </div>
+  </section>
+
+  <!-- 뽑기 -->
+  <style>
+  .turn{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px 20px;margin-bottom:16px}
+  .turn .who{font-size:clamp(24px,3.4vw,36px);font-weight:900}
+  .turn .who small{display:block;font-size:14px;color:var(--mut);font-weight:700}
+  .queue{display:flex;gap:6px;flex-wrap:wrap;max-width:60%}
+  .queue span{font-size:13px;padding:6px 10px;border-radius:999px;background:var(--sky);color:var(--blue);font-weight:700}
+  .queue span.done{background:#eef1f6;color:#a2adc1;text-decoration:line-through}
+  .queue span.now{background:var(--blue);color:#fff}
+  .shelf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+  .item{position:relative;background:linear-gradient(180deg,#fff,#f1f6fd);border:1px solid var(--line);border-radius:20px;padding:14px 10px 12px;aspect-ratio:3/4.2;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transition:transform .15s,box-shadow .15s}
+  .item:not(.open):hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(44,107,214,.18)}
+  .item:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  .item svg{width:100%;height:100%;position:absolute;inset:0;padding:10px}
+  .item .no{position:absolute;top:10px;left:12px;font-weight:900;color:#b5c3da;font-size:14px}
+  .win{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;border-radius:12px}
+  .prize{font-weight:900;font-size:clamp(13px,1.5vw,18px);line-height:1.2;color:var(--blue);padding:4px;word-break:keep-all;opacity:0}
+  .cream{position:absolute;inset:-4px;border-radius:inherit;
+    background:
+      radial-gradient(circle at 32% 28%,rgba(255,255,255,.95) 0 10%,transparent 24%),
+      conic-gradient(from 40deg at 55% 55%,#ffffff,#e8f2ff,#ffffff,#f3f8ff,#e1eeff,#ffffff),
+      #f7fbff;
+    box-shadow:inset 0 -8px 16px rgba(44,107,214,.12),inset 0 4px 10px rgba(255,255,255,.9)}
+  .cream::after{content:"";position:absolute;inset:18% 22%;border-radius:50%;border:3px solid rgba(160,190,235,.35);border-left-color:transparent;transform:rotate(-20deg)}
+  .item.open .cream{animation:absorb 1.9s cubic-bezier(.6,.05,.4,1) forwards}
+  .item.open .prize{animation:show .6s 1.3s forwards}
+  .item.open{border-color:var(--blue);box-shadow:0 0 0 3px var(--sky)}
+  .item .owner{position:relative;z-index:2;font-size:13px;font-weight:800;color:var(--mut);min-height:18px}
+  @keyframes absorb{0%{clip-path:circle(80% at 50% 50%);filter:blur(0)}30%{clip-path:circle(78% at 50% 52%);transform:scale(1.04)}100%{clip-path:circle(0% at 50% 38%);filter:blur(3px);transform:scale(.96)}}
+  @keyframes show{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+  .drop{position:absolute;width:7px;height:9px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#dcebff;pointer-events:none;animation:drip 1.3s ease-in forwards;z-index:3}
+  @keyframes drip{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(60px)}}
+  .big{position:fixed;inset:0;background:rgba(20,33,61,.55);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+  .big.on{display:flex}
+  .big .card{background:#fff;border-radius:26px;padding:34px 30px;text-align:center;max-width:520px;width:100%;animation:show .4s}
+  .big .card small{color:var(--mut);font-weight:800;font-size:16px}
+  .big .card .p{font-size:clamp(30px,6vw,46px);font-weight:900;color:var(--blue);margin:10px 0 6px;word-break:keep-all;line-height:1.15}
+  .big .card .w{font-size:20px;font-weight:800}
+  @media(max-width:900px){.shelf{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  @media(max-width:620px){.shelf{grid-template-columns:repeat(3,minmax(0,1fr))}.queue{max-width:100%}}
+  </style>
+  <section class="screen" id="scDraw">
+    <div class="turn">
+      <div class="who"><small>지금 뽑을 사람</small><span id="who"></span></div>
+      <div class="queue" id="queue" aria-label="뽑는 순서"></div>
+    </div>
+    <div class="shelf" id="shelf"></div>
+    <div class="go">
+      <p class="note">용기를 하나 누르면 그 사람의 상품이 정해져요. 잘못 눌렀으면 <b>방금 뽑기 취소</b>로 되돌릴 수 있어요.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="ghost" id="btnUndo">방금 뽑기 취소</button>
+        <button class="ghost" id="btnResult">결과 보기</button>
+      </div>
+    </div>
+    <div class="big" id="big" role="dialog" aria-modal="true" aria-labelledby="bigP"><div class="card"><small id="bigWho"></small><div class="p" id="bigP"></div><div class="w">당첨! 🎉</div><button class="primary" id="bigOk" style="margin-top:20px">다음 사람</button></div></div>
+  </section>
+
+  <!-- 결과 -->
+  <style>
+  .res{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px}
+  .res h2{font-size:24px;font-weight:900;margin-bottom:12px}
+  .rrow{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,1.4fr);gap:10px;padding:12px 4px;border-top:1px dashed var(--line);font-size:17px;align-items:center}
+  .rrow b{color:var(--blue)}
+  .rrow .n{color:#b5c3da;font-weight:900}
+  </style>
+  <section class="screen" id="scResult">
+    <div class="res"><h2>🎁 럭키드로우 결과</h2><div id="resList"></div></div>
+    <div class="go"><button class="ghost" id="btnBack">뽑기 화면으로</button><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="btnCopy">결과 복사</button><button class="primary" id="btnNew">새로 시작</button></div></div>
+  </section>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const KEY="luckyDrawV1";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// 암호학적 난수 (진행자도 예측 불가)
+const rnd=n=>{const a=new Uint32Array(1);const lim=Math.floor(0x100000000/n)*n;let x;do{crypto.getRandomValues(a);x=a[0]}while(x>=lim);return x%n};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+let S=null; // {people,prizes,order,left,results:[{who,prize,slot}]}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}
+const DRAFT="luckyDrawDraftV1";
+let draft={people:"",prizes:""};try{draft=JSON.parse(localStorage.getItem(DRAFT)||"null")||draft}catch(e){}
+function show(id){$$(".screen").forEach(e=>e.classList.toggle("on",e.id===id))}
+
+/* ── 설정 ── */
+const lines=t=>t.split("\n").map(x=>x.trim()).filter(Boolean);
+if(!draft.people){draft.people=Array.from({length:10},(_,i)=>`참여자 ${i+1}`).join("\n")}
+if(!draft.prizes){draft.prizes=Array.from({length:10},(_,i)=>`상품 ${i+1}`).join("\n")}
+$("#tPeople").value=draft.people;$("#tPrizes").value=draft.prizes;
+function check(){
+  const p=lines($("#tPeople").value),q=lines($("#tPrizes").value);
+  $("#cPeople").textContent=`${p.length}명`;
+  const ok=p.length>0&&p.length===q.length&&p.length<=30;
+  $("#cPrizes").textContent=`${q.length}개`+(p.length!==q.length?` · 참여자 수(${p.length})와 맞춰주세요`:"");
+  $("#cPrizes").classList.toggle("bad",p.length!==q.length);
+  $("#btnStart").disabled=!ok;
+  try{localStorage.setItem(DRAFT,JSON.stringify({people:$("#tPeople").value,prizes:$("#tPrizes").value}))}catch(e){}
+}
+$("#tPeople").oninput=check;$("#tPrizes").oninput=check;check();
+$("#btnStart").onclick=()=>{
+  if(S&&S.results.length&&S.results.length<S.people.length&&!confirm("진행 중인 럭키드로우가 있어요. 처음부터 다시 시작할까요?"))return;
+  const people=lines($("#tPeople").value),prizes=lines($("#tPrizes").value);
+  S={people,prizes,order:shuffle(people),left:[...prizes],results:[],slots:people.length};
+  save();renderDraw();show("scDraw");
+};
+$("#btnSetup").onclick=()=>show("scSetup");
+
+/* ── 용기 그림 (특정 브랜드 디자인이 아닌 기본 화장품 용기) ── */
+// 각 용기: SVG 본체 + 제형이 보이는 창(win) 위치(%)
+const SHAPES=[
+ {name:"크림 자",win:[18,46,64,34],svg:`<rect x="22" y="58" width="76" height="22" rx="6" fill="#2c6bd6"/><rect x="16" y="78" width="88" height="86" rx="18" fill="#fff" stroke="#c9d8ee" stroke-width="3"/>`},
+ {name:"튜브",win:[30,30,40,46],svg:`<path d="M28 22h64l-6 132H34z" fill="#fff" stroke="#c9d8ee" stroke-width="3"/><rect x="26" y="16" width="68" height="10" rx="3" fill="#c9d8ee"/><rect x="44" y="154" width="32" height="22" rx="5" fill="#2c6bd6"/>`},
+ {name:"펌프 보틀",win:[28,46,44,36],svg:`<rect x="52" y="20" width="16" height="22" rx="4" fill="#2c6bd6"/><rect x="64" y="22" width="26" height="8" rx="4" fill="#2c6bd6"/><rect x="44" y="40" width="32" height="16" rx="4" fill="#9fbbe6"/><rect x="26" y="54" width="68" height="112" rx="20" fill="#fff" stroke="#c9d8ee" stroke-width="3"/>`},
+ {name:"앰플",win:[30,50,40,32],svg:`<ellipse cx="60" cy="26" rx="12" ry="14" fill="#2c6bd6"/><rect x="50" y="36" width="20" height="18" rx="3" fill="#9fbbe6"/><rect x="30" y="54" width="60" height="110" rx="14" fill="#fff" stroke="#c9d8ee" stroke-width="3"/>`},
+ {name:"토너 보틀",win:[28,44,44,40],svg:`<rect x="44" y="18" width="32" height="26" rx="6" fill="#2c6bd6"/><path d="M34 46h52l6 18v96a10 10 0 0 1-10 10H38a10 10 0 0 1-10-10V64z" fill="#fff" stroke="#c9d8ee" stroke-width="3"/>`},
+];
+const VB="0 0 120 190";
+
+function renderDraw(){
+  if(!S)return;
+  const done=S.results.length,total=S.people.length,cur=S.order[done];
+  $("#who").textContent=cur?cur:"모두 뽑았어요!";
+  $("#queue").innerHTML=S.order.map((n,i)=>`<span class="${i<done?"done":i===done?"now":""}">${esc(n)}</span>`).join("");
+  const box=$("#shelf");box.innerHTML="";
+  for(let k=0;k<S.slots;k++){
+    const sh=SHAPES[k%SHAPES.length],r=S.results.find(x=>x.slot===k);
+    const el=document.createElement("button");el.className="item"+(r?" open":"");
+    el.setAttribute("aria-label",r?`${k+1}번 용기: ${r.who} — ${r.prize}`:`${k+1}번 ${sh.name} 고르기`);
+    el.innerHTML=`<span class="no">${k+1}</span><svg viewBox="${VB}" aria-hidden="true">${sh.svg}</svg>
+      <div class="win" style="left:${sh.win[0]}%;top:${sh.win[1]}%;width:${sh.win[2]}%;height:${sh.win[3]}%"><span class="prize">${r?esc(r.prize):""}</span><div class="cream"></div></div>
+      <span class="owner">${r?esc(r.who):""}</span>`;
+    if(r){el.querySelector(".cream").style.animation="none";el.querySelector(".cream").style.clipPath="circle(0%)";el.querySelector(".prize").style.opacity=1}
+    el.onclick=()=>pick(k,el);
+    box.appendChild(el);
+  }
+  $("#btnUndo").disabled=!done;
+}
+let busy=false;
+function pick(k,el){
+  if(busy||!S)return;
+  if(S.results.find(x=>x.slot===k))return;
+  const done=S.results.length; if(done>=S.people.length){show("scResult");renderResult();return}
+  busy=true;
+  const who=S.order[done], i=rnd(S.left.length), prize=S.left[i];
+  S.left.splice(i,1); S.results.push({who,prize,slot:k}); save();
+  el.querySelector(".prize").textContent=prize; el.querySelector(".owner").textContent=who; el.classList.add("open");
+  // 제형 방울
+  for(let d=0;d<6;d++){const p=document.createElement("span");p.className="drop";p.style.left=(30+Math.random()*40)+"%";p.style.top=(45+Math.random()*20)+"%";p.style.animationDelay=(0.3+Math.random()*0.8)+"s";el.appendChild(p);setTimeout(()=>p.remove(),2600)}
+  setTimeout(()=>{
+    $("#bigWho").textContent=who;$("#bigP").textContent=prize;$("#bigOk").textContent=S.results.length>=S.people.length?"결과 보기":"다음 사람";
+    $("#big").classList.add("on");$("#bigOk").focus();busy=false;
+  },2100);
+}
+$("#bigOk").onclick=()=>{$("#big").classList.remove("on");if(S.results.length>=S.people.length){renderResult();show("scResult")}else renderDraw()};
+$("#btnUndo").onclick=()=>{if(!S||!S.results.length)return;const r=S.results[S.results.length-1];if(!confirm(`${r.who}님의 「${r.prize}」 뽑기를 취소할까요?`))return;S.results.pop();S.left.push(r.prize);save();renderDraw()};
+$("#btnResult").onclick=()=>{renderResult();show("scResult")};
+$("#btnBack").onclick=()=>{renderDraw();show("scDraw")};
+$("#btnNew").onclick=()=>{if(confirm("결과를 지우고 새로 시작할까요? (참여자·상품 목록은 남아요)")){S=null;try{localStorage.removeItem(KEY)}catch(e){};show("scSetup")}};
+function renderResult(){
+  if(!S)return;
+  $("#resList").innerHTML=S.results.length?S.results.map((r,i)=>`<div class="rrow"><span class="n">${i+1}</span><span>${esc(r.who)}</span><b>${esc(r.prize)}</b></div>`).join(""):'<p class="note">아직 뽑은 사람이 없어요.</p>';
+}
+$("#btnCopy").onclick=async()=>{const t=S?S.results.map(r=>`${r.who} — ${r.prize}`).join("\n"):"";try{await navigator.clipboard.writeText(t);$("#btnCopy").textContent="복사됨 ✓"}catch(e){$("#btnCopy").textContent="복사 실패"}setTimeout(()=>$("#btnCopy").textContent="결과 복사",1500)};
+
+if(S&&S.people){renderDraw();show(S.results.length>=S.people.length?"scResult":"scDraw");if(S.results.length>=S.people.length)renderResult()}else show("scSetup");
+}
+</script>
+</body>
+</html>
